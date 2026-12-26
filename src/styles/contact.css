@@ -24,6 +24,7 @@
 .contact-message .asterisk{width:.5em;height:.5em;display:inline-block;vertical-align:top;margin-top:.05em}
 .contact-message p{font-size:clamp(18px,1.5vw,26px);color:var(--dim);line-height:1.46;max-width:32ch;letter-spacing:-.027em;margin:0 0 35px}
 .contact-message .email a{font-size:clamp(20px,1.8vw,32px)}
+@media(max-width:370px){.contact-message .email a{font-size:5.1vw}}
 .brief-form{display:flex;flex-direction:column;gap:32px}
 .brief-form fieldset{margin:0;padding:0;border:0;min-width:0}
 .brief-form legend,.brief-form>label{display:block;padding:0;letter-spacing:-.024em;font-size:clamp(16px,1.3vw,21px);font-weight:475}
@@ -47,6 +48,15 @@
 .send-row p,.draft-modal p{color:var(--dim);letter-spacing:-.01em;font-size:13px;line-height:1.5}
 .send-row p{max-width:28ch}
 .draft-modal{width:min(94vw,570px);margin:auto;max-height:92dvh;background:#17181d;border:1px solid #ffffff26;border-radius:22px;padding:clamp(22px,4vw,42px);box-shadow:0 24px 88px #0007;color:var(--paper)}
+.brief-notes{padding-bottom:clamp(80px,10vw,170px)}
+.brief-notes h2{font-size:clamp(42px,5.2vw,96px);font-weight:500;letter-spacing:-.07em;line-height:1.04}
+.brief-answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(26px,4vw,80px);margin-top:clamp(32px,4vw,70px)}
+.brief-answers article{border-top:1px solid var(--line);padding-top:24px}
+.brief-answers h3{font-size:clamp(21px,2vw,38px);font-weight:510;line-height:1.15;letter-spacing:-.05em}
+.brief-answers p{font-size:clamp(16px,1.15vw,22px);line-height:1.6;letter-spacing:-.017em;color:var(--dim);margin-top:14px;max-width:52ch}
+.brief-answers a{color:var(--paper);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--accent);transition:color .25s}
+.brief-answers a:is(:hover,:focus-visible){color:var(--accent)}
+@media(max-width:850px){.brief-answers{grid-template-columns:minmax(0,1fr)}}
 .draft-modal::backdrop{background:#040509b0;backdrop-filter:blur(16px)}
 .draft-modal[open]{animation:comeIn .5s var(--ease)}
 .draft-modal .back{font-size:14px;color:#b9b9bf}

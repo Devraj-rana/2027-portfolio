@@ -4,11 +4,12 @@ import {asset} from './runtime.ts'
 export const profile = {
   name: 'Devraj Rana',
   role: 'Full-Stack Developer',
-  email: 'devrajnara@gmail.com',
-  headline: 'Full-Stack Developer building interactive websites, web apps and 3D experiences.',
+  email: 'contact@devrajrana.dev',
+  site: 'https://devrajrana.dev',
+  headline: 'Devraj Rana is a full-stack developer in Greater Noida, India. Explore his React web apps, websites and interactive 3D work built with Three.js.',
   availability: 'Available for work',
   location: 'Greater Noida, India',
-  bio: 'I’m Devraj, a full-stack developer from Roorkee, now based in Greater Noida. I build web apps for the routines people share, from splitting a dinner bill to ordering lunch for a hostel.',
+  bio: 'I’m Devraj Rana, a full-stack developer from Roorkee, now based in Greater Noida. I build web apps for the routines people share, from splitting a dinner bill to ordering lunch for a hostel.',
   socials: [
     ['GitHub','https://github.com/Devraj-rana'],
     ['LinkedIn','https://www.linkedin.com/in/devraj-rana/'],
@@ -26,6 +27,7 @@ export type Project = {
   type: string
   domain: string
   format: 'desktop' | 'phone' | 'pair'
+  sizes?: {desktop:[number,number],phone:[number,number]}
   tone: string
   ink: string
   description: string
@@ -35,6 +37,20 @@ export type Project = {
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'social-insight', name: 'Social Insight', url: 'https://www.socialinsight.tech/',
+    type: 'Web app', domain: 'Instagram analytics', format: 'pair',
+    sizes: {desktop:[1498,678],phone:[379,852]},
+    tone: '#73d5f4', ink: '#39276b',
+    description: 'An Instagram analytics app for creators and brands. Enter a username to explore audience metrics and account growth.',
+    problem: 'How do you give creators a starting point for Instagram analytics when they only have a username?',
+    approach: 'I made the Instagram handle the first decision on the page. Floating 3D forms frame the search, while the navigation keeps deeper analysis, services and support within reach.',
+    details: [
+      ['Start with a handle', 'An Instagram icon and a short prompt show visitors what to enter before they select Get Started.'],
+      ['Explore the audience', 'The app pairs audience metrics with AI-assisted analysis to help creators understand how an account is growing.'],
+      ['Keep the input in focus', 'A dark background separates the form from the moving shapes. On phones, the navigation folds into a menu above the search.'],
+    ],
+  },
   {
     slug: 'bachat-bites', name: 'Bachat Bites', url: 'https://bachat-bites.vercel.app/',
     type: 'Marketplace', domain: 'Food rescue', format: 'desktop',

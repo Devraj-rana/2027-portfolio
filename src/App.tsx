@@ -11,6 +11,7 @@ import {ScrollArt} from './ScrollArt'
 import {AppContext, Header, useMountLayout} from './ui'
 import {getRoute,normalizedPath} from './routes'
 import {Pages} from './Pages'
+import {syncPageHead} from './metadata'
 import {usePageTransition, useActionMotion} from './PageTransition'
 
 const preference='dr-motion'
@@ -60,9 +61,7 @@ export function App({url}:{url:string}){
   },[])
 
   useEffect(()=>{
-    const route=getRoute(path)
-    document.title=route.title
-    document.querySelector('meta[name="description"]')?.setAttribute('content',route.description)
+    syncPageHead(getRoute(path))
     if(reduced||!window.IntersectionObserver||!main.current)return
     return startScenes(main.current)
   },[path,reduced])

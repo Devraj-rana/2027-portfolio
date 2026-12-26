@@ -8,11 +8,12 @@
 .ink-wipe::view-transition-new(root){animation:ink .74s cubic-bezier(.54,.04,.16,.99) both;z-index:1}
 @keyframes ink{from{clip-path:circle(0px at var(--ink-origin))}to{clip-path:circle(var(--ink-radius) at var(--ink-origin))}}
 .decode{position:relative;display:inline-block;white-space:nowrap}
-.decode>span:first-child{opacity:0}
+.decode:has(>span:last-child:not(:empty))>span:first-child{opacity:0}
 .decode>span:last-child{position:absolute;inset:0;overflow:clip;overflow-clip-margin:.15em;letter-spacing:inherit}
 .odometer{display:inline-flex;letter-spacing:inherit;vertical-align:-.11em;font-variant-numeric:tabular-nums;line-height:1}
 .odometer-slot{height:1em;line-height:1;overflow:clip;text-align:center}
 .odometer-slot>span{line-height:1;display:block;transition:transform .64s var(--ease)}
+.odometer-slot>span::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre}
 html[data-theme=light]{
   color-scheme:light;--paper:#141518;--ink:#f7f6f2;--dim:#54565d;--line:#19203030;--accent:#df420b;
   background:var(--ink);color:var(--paper)

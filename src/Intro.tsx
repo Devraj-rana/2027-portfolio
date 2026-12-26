@@ -38,7 +38,7 @@ export function Intro(){
       <span className="mono">{profile.name} <i>/</i> Folio ’27</span>
       <button className="mono" onClick={()=>end.current()} aria-label="Skip intro">Skip <MoveRight size={16}/></button>
     </div>
-    <div className="boot-row boot-bottom" aria-hidden="true">
+    <div className="boot-row boot-bottom" data-nosnippet="" aria-hidden="true">
       <div className="mono boot-label"><span className="status-dot"/>Loading</div>
       <div className="boot-track"><span ref={bar}/></div>
       <div className="boot-number" ref={counter}>

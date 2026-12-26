@@ -9,7 +9,7 @@ import {profile,experiments,art} from './content'
 import {Decode} from './Kinetics'
 import './styles/home-sections.css'
 
-const words='I build both sides of a web app, from the first tap on a menu to the order that reaches the kitchen.'.split(' ')
+const words='I’m Devraj Rana. I build both sides of a web app, from the menu on your phone to the order that reaches the kitchen.'.split(' ')
 function Story(){
   const trail=useRef<HTMLDivElement>(null)
   const last=useRef([0,0,0])

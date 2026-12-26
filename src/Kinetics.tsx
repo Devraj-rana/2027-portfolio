@@ -18,7 +18,7 @@ export function Decode({text}:{text:string}){
         el.textContent=Array.from(text).map((c,i)=>i/text.length<=t*1.35-.24||c===' '?c:alphabet[(i*9+step*13)%alphabet.length]).join('')
       }
       if(t<1)id=requestAnimationFrame(paint)
-      else el.textContent=text
+      else el.textContent=''
     }
     const play=()=>{
       cancelAnimationFrame(id)
@@ -30,9 +30,9 @@ export function Decode({text}:{text:string}){
     })
     observer.observe(el)
     el.addEventListener('pointerenter',play)
-    return ()=>{cancelAnimationFrame(id);observer.disconnect();el.removeEventListener('pointerenter',play);el.textContent=text}
+    return ()=>{cancelAnimationFrame(id);observer.disconnect();el.removeEventListener('pointerenter',play);el.textContent=''}
   },[text,reduced])
-  return <span className="decode"><span>{text}</span><span aria-hidden="true" ref={ref}>{text}</span></span>
+  return <span className="decode"><span>{text}</span><span aria-hidden="true" ref={ref}/></span>
 }
 
 export function Counter({value,width=2}:{value:number;width?:number}){
@@ -40,7 +40,7 @@ export function Counter({value,width=2}:{value:number;width?:number}){
   return <span className="odometer">
     <span className="sr-only">{digits}</span>
     {digits.split('').map((c,i)=><span className="odometer-slot" aria-hidden="true" key={i}>
-      <span style={{transform:'translateY(-'+c+'em)'}}>0<br/>1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8<br/>9</span>
+      <span style={{transform:'translateY(-'+c+'em)'}}/>
     </span>)}
   </span>
 }

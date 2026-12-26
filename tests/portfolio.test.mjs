@@ -10,16 +10,16 @@ import {LOADING_MS,REVEAL_MS,openingTime,playOpening} from '../src/scene/opening
 import {encoding} from '../scripts/serve.mjs'
 
 test('All user projects, experiments and distinct pages have working identifiers',()=>{
-  assert.equal(projects.length,6)
+  assert.equal(projects.length,7)
   assert.equal(experiments.length,10)
-  assert.equal(routes.length,21)
+  assert.equal(routes.length,22)
   assert.equal(new Set(routes.map(r=>r.path)).size,routes.length)
   assert.equal(new Set(routes.map(r=>r.title)).size,routes.length)
   assert.equal(normalizedPath('/contact/?from=work#top'),'/contact')
   assert.equal(getRoute('/work/unknown'),notFound)
   assert.equal(normalizedPath('/work/hisaab/index.html'),'/work/hisaab')
   assert.equal(profile.name,'Devraj Rana')
-  assert.equal(profile.email,'devrajnara@gmail.com')
+  assert.equal(profile.email,'contact@devrajrana.dev')
   assert.deepEqual(profile.socials.map(([label])=>label),['GitHub','LinkedIn','Instagram','X','Telegram'])
   for(const url of [...projects.map(p=>p.url),...profile.socials.map(s=>s[1]),profile.support]){
     assert.equal(new URL(url).protocol,'https:')
@@ -104,11 +104,13 @@ test('Fracture meshes fill the unit square on phone, wide and off-centre hits',(
 })
 
 test('Search matches multiple words, ignores case, accepts café without accents and honours filters',()=>{
-  assert.equal(searchProjects(' ').length,6)
+  assert.equal(searchProjects(' ').length,7)
   assert.equal(searchProjects('cafe YARD')[0].slug,'chill-yard')
   assert.equal(searchProjects('hisaab','Website').length,0)
-  assert.equal(searchProjects('','Web app').length,3)
+  assert.equal(searchProjects('','Web app').length,4)
   assert.equal(searchProjects('no-such-project').length,0)
+  assert.equal(searchProjects('socialinsight.tech')[0].slug,'social-insight')
+  assert.equal(searchProjects('Instagram analytics')[0].name,'Social Insight')
 })
 
 test('Bookmarks survive ordering, duplicates and stale storage',()=>{

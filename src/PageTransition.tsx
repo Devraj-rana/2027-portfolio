@@ -2,6 +2,8 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {getRoute} from './routes'
 import {useMountLayout, varStyle} from './ui'
 
+// Keep the sheet, letter stagger and fallback timers on the same timeline.
+const coverMs=500, holdMs=210, releaseMs=640, fallbackMs=230
 type Journey = {id:number, label:string, back:boolean, change:()=>void}
 
 // The animation runs outside the route tree. There is no screenshot of the
@@ -21,7 +23,7 @@ export function usePageTransition(reduced:boolean){
       change()
       return
     }
-    const label=getRoute(destination).title.split(' — ')[0]
+    const label=getRoute(destination).label
     setJourney({id,label,back,change})
   },[reduced])
 
@@ -48,19 +50,19 @@ export function usePageTransition(reduced:boolean){
       if(document.hidden||sequence.current!==id){finish();return}
       animation?.cancel()
       animation=sheet.animate([{transform:offset(0)},{transform:offset(-103)}],{
-        duration:445,delay:90,easing:'cubic-bezier(.72,0,.18,1)',fill:'both',
+        duration:releaseMs,delay:holdMs,easing:'cubic-bezier(.72,0,.18,1)',fill:'both',
       })
       animation.onfinish=finish
-      timer=window.setTimeout(finish,700)
+      timer=window.setTimeout(finish,holdMs+releaseMs+fallbackMs)
     }
     const visibility=()=>{if(document.hidden)finish()}
     if(reduced){timer=window.setTimeout(finish,0)}
     else{
       animation=sheet.animate([{transform:offset(103)},{transform:offset(0)}],{
-        duration:330,easing:'cubic-bezier(.65,.02,.22,1)',fill:'both',
+        duration:coverMs,easing:'cubic-bezier(.65,.02,.22,1)',fill:'both',
       })
       animation.onfinish=midway
-      timer=window.setTimeout(midway,480)
+      timer=window.setTimeout(midway,coverMs+fallbackMs)
     }
     document.addEventListener('visibilitychange',visibility)
     return ()=>{
@@ -71,7 +73,7 @@ export function usePageTransition(reduced:boolean){
   },[journey,reduced])
 
   const overlay=journey&&<div key={journey.id} className="passage" aria-hidden="true"
-      style={varStyle({'--dir':journey.back?-1:1,'--length':journey.label.length})}>
+      style={varStyle({'--dir':journey.back?-1:1,'--length':journey.label.length,'--duration':(coverMs+holdMs+releaseMs)+'ms'})}>
     <div ref={panel} className="passage-sheet"/>
     <div className="passage-label">
       {Array.from(journey.label+'.').map((letter,i)=><span key={i}

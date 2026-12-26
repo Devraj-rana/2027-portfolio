@@ -121,7 +121,10 @@ em{font-style:normal}
 .foot-home .monogram{width:38px;color:white}
 .motion-button,.to-top{gap:8px;min-height:38px;transition:color .23s}
 .motion-button svg{color:var(--accent)}
-.email{position:relative;width:fit-content;gap:16px}
+.email{position:relative;width:fit-content;max-width:100%;gap:16px}
+.email a{overflow-wrap:anywhere}
+.email .circle-copy{flex-shrink:0}
+@media(max-width:370px){.email a{font-size:5.1vw}.email{gap:10px}}
 .email a{font-size:clamp(19px,2.1vw,36px);letter-spacing:-.05em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:#ffffff59;transition:color .3s}
 .circle-copy{width:40px;height:40px;background:#fff1}
 .copy-status{position:absolute;top:110%;font-size:13px;color:var(--dim);right:0}

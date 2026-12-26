@@ -8,7 +8,7 @@ export function searchProjects(query:string,filter='All'){
   const terms=simple(query).split(/\s+/)
   return projects.filter(project=>{
     if(filter!=='All'&&project.type!==filter)return false
-    const haystack=simple([project.name,project.type,project.domain,project.description,project.slug].join(' '))
+    const haystack=simple([project.name,project.type,project.domain,project.description,project.slug,project.url].join(' '))
     return terms.every(t=>haystack.includes(t))
   })
 }

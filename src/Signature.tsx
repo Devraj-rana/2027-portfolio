@@ -141,6 +141,7 @@ export function Signature({shape,pulse}:{shape:number;pulse:()=>void}){
       {rows.map((line,i)=><span key={line} aria-hidden="true" className={'display-line'+(i?' second':'')}>
         {Array.from(line).map((c,j)=><span className={'glyph'+(c==='.'?' accent':'')} key={j}
           style={varStyle({'--g':j,'--order':j+i*3})}><span className="letter-ink">{c}</span></span>)}
+        {i===0?' ':null}
       </span>)}
     </button>
   </h1>

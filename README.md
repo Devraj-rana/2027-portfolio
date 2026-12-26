@@ -1,6 +1,8 @@
 # Devraj Rana — 2027 portfolio
 
-A React, TypeScript and Three.js portfolio with six case studies, ten interactive experiments, a 24-second project reel, and a contact page. The production build generates HTML for all 21 public routes plus a standalone 404 page.
+[Visit devrajrana.dev](https://devrajrana.dev/) · [Projects](https://devrajrana.dev/work) · [Motion Lab](https://devrajrana.dev/lab) · [Contact](https://devrajrana.dev/contact)
+
+A React, TypeScript and Three.js portfolio with seven case studies, ten interactive experiments, a 27-second project reel, and a contact page. The production build generates HTML for all 22 public routes plus a standalone 404 page.
 
 ## Preview on Windows
 
@@ -37,7 +39,8 @@ Rebuild after editing for the launcher and standalone editions. The server index
 - Edit `src/scene/renderer.ts`, `form.vert`, and `form.frag` for the WebGL artwork. The fourth shape projects a rotating Clifford torus from four dimensions. Each shape has a local fallback under `public/forms`.
 - Edit `scripts/lettering.mjs` and `scripts/weights.mjs` to change the variable font used for Devraj’s name. Run `npm run font` afterwards. Rana Display is a purpose-built wordmark font. General text uses local Inter and IBM Plex Mono.
 - The footer year is fixed at 2027 in `src/ui.tsx`. The opening label lives in `src/Intro.tsx` and the social preview is `public/share.jpg`.
-- Replace the 1503 × 680 and 384 × 863 project previews under `public/work` with WebP images using the existing filenames. The screenshot containers reserve those dimensions before downloads finish.
+- Replace the project previews under `public/work` with WebP images using the existing filenames. Default dimensions are 1503 × 680 on desktop and 384 × 863 on phones. For other dimensions set the project’s `sizes` values in `src/content.ts`.
+- The navigation sequence in `src/PageTransition.tsx` takes 1.35 seconds. It uses a 500 ms cover, 210 ms hold and 640 ms reveal. The full motion preference also enables the 1.04 second Lab wipe.
 
 ## Where the motion appears
 
@@ -62,7 +65,7 @@ The Lab includes full-size versions of all ten effects. Use the selector to chan
 
 Visitors can search, filter, switch between grid, list and carousel, and save project references. The saved-work drawer supports dragging, keyboard movement, swipe removal and undo. It stores only the chosen public project slugs on the visitor’s device. Theme and motion preferences also stay in the browser.
 
-Contact opens a reviewable draft addressed to **devrajnara@gmail.com**. Visitors can include saved project links, open their email app, or copy the draft. They send the email themselves. No enquiries, passwords, tracking identifiers or private API keys are collected by the site. No mail server is configured.
+Contact opens a reviewable draft addressed to **contact@devrajrana.dev**. Visitors can include saved project links, open their email app, or copy the draft. They send the email themselves. No enquiries, passwords, tracking identifiers or private API keys are collected by the site. No mail server is configured.
 
 ## Deployment
 
@@ -70,7 +73,11 @@ The Cloudflare Worker `2027-portfolio` is linked to `main` in [Devraj-rana/2027-
 
 For daily edits, run `npm run dev -- --port 5180` and preview the changes locally. Run `npm run verify` before publishing. Stage the intended changes, review `git diff --cached`, then commit and run `git push origin main` once. Cloudflare builds the pushed revision automatically. Local previews, secrets, build output and dependencies are excluded from Git.
 
-Set `SITE_URL` to the final public origin before a production build. The build also accepts a Cloudflare Pages or Vercel production hostname. A known origin enables canonical links, absolute sharing images and a sitemap. Local builds deliberately omit canonical URLs and a sitemap when the origin is unknown.
+## Search and sharing
+
+The public origin defaults to `profile.site` in `src/content.ts`. Override it with `SITE_URL` for another production host. Titles, descriptions and short animation labels live in `src/routes.ts`. Both the HTML build and internal navigation use `src/metadata.ts` for canonical URLs, sharing cards and linked structured data. The About page describes Devraj Rana, and project pages point to their corresponding live products.
+
+Each build regenerates `robots.txt`, `sitemap.xml` and a Markdown index at `llms.txt`. The index is an optional reading aid. It does not control ranking or crawler access. The branded 404 is excluded from the sitemap and marked `noindex`. To monitor branded searches, open Google Search Console for `devrajrana.dev` and filter the performance report by the exact query “Devraj Rana”.
 
 The bundled local server supports Brotli and gzip negotiation, conditional requests, immutable caching for hashed assets, request timeouts and optional structured response logs. Set `DR_LOG=1` for local testing to print timings and the rolling p95 for the last 200 static responses. Public hosting controls its own delivery and monitoring.
 

@@ -1,37 +1,41 @@
 import {useEffect, useRef, useState} from 'react'
 import {ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, GalleryHorizontal, ChevronRight, Columns2, LayoutGrid, List, ScanEye, Maximize2, Monitor, Smartphone, Search, SearchX, X} from 'lucide-react'
 import {projects, pad, shot, type Project} from './content'
-import {ActionLink, Asterisk, Footer, Link, Magnetic, useApp, varStyle} from './ui'
+import {ActionLink, Footer, Link, Magnetic, useApp, varStyle} from './ui'
 import {Surface} from './lab/Surface'
 import {OpenSaved,Pin} from './References'
 import {searchProjects} from './collection'
 import {Counter,Decode} from './Kinetics'
 import './styles/work.css'
 
-function ShotImage({src,eager,phone=false}:{src:string;eager:boolean;phone?:boolean}){
+function ShotImage({project,eager,phone=false,describe=false}:{project:Project;eager:boolean;phone?:boolean;describe?:boolean}){
+  const src=shot(project,phone)
+  const device=phone?'phone':'desktop'
+  const [width,height]=project.sizes?.[device]??(phone?[384,863]:[1503,680])
+  const alt=describe?project.name+' '+device+' interface for '+project.domain.toLowerCase():''
   const img=useRef<HTMLImageElement>(null)
   useEffect(()=>{
     const element=img.current!
     if(!element.complete)element.setAttribute('data-pending','')
     else element.removeAttribute('data-pending')
   },[src])
-  return <img ref={img} src={src} width={phone?384:1503} height={phone?863:680} loading={eager?'eager':'lazy'} decoding="async" alt="" draggable={false}
+  return <img ref={img} src={src} width={width} height={height} loading={eager?'eager':'lazy'} decoding="async" alt={alt} draggable={false}
     onLoad={e=>e.currentTarget.removeAttribute('data-pending')} onError={e=>e.currentTarget.removeAttribute('data-pending')}/>
 }
 
 export function ProjectMedia({project:p, format=p.format, eager=false,scene=false}:{
   project:Project; format?:Project['format']; eager?:boolean;scene?:boolean
 }) {
-  return <div data-scene={scene?'case':undefined} className={'project-media media-'+format+' media-'+p.slug} style={varStyle({'--tone':p.tone,'--inktone':p.ink})} aria-hidden="true">
+  return <div data-scene={scene?'case':undefined} className={'project-media media-'+format+' media-'+p.slug} style={varStyle({'--tone':p.tone,'--inktone':p.ink})} aria-hidden={scene?undefined:true}>
     <div className="media-set"/>
     <div className="devices">
       {format!=='phone'&&<div className="desktop-frame">
         <div className="desktop-bar"><i/><i/><i/><span>{new URL(p.url).hostname}</span></div>
-        <ShotImage src={shot(p)} eager={eager}/>
+        <ShotImage project={p} eager={eager} describe={scene}/>
       </div>}
       {format!=='desktop'&&<div className="phone-frame">
         <div className="phone-notch"/>
-        <ShotImage src={shot(p,true)} eager={eager} phone/>
+        <ShotImage project={p} eager={eager} phone describe={scene}/>
         <div className="phone-home"/>
       </div>}
     </div>
@@ -183,7 +187,6 @@ export function Work(){
     <section className="inner-page wrap work-page">
       <div className="work-heading">
         <h1 className="page-title"><Decode text="Work"/><span className="accent">.</span><sup className="mono">(<Counter value={items.length}/>)</sup></h1>
-        <Asterisk/>
       </div>
       <div className="work-tools">
         <div className="filters" role="group" aria-label="Filter work">

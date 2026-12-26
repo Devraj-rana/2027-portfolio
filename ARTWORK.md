@@ -15,7 +15,7 @@ The built-in ImageGen tool created four still images for the interactive studies
 
 ## Project previews
 
-Desktop and mobile captures in `public/work` show the six projects supplied by Devraj Rana. The live URLs and names are in `src/content.ts`. Hisaab links to the public site at [hisaabb.lovable.app](https://hisaabb.lovable.app/) because the preview URL requested a login. The Delicios deployment displays the product name Bhookha. Project imagery and branding belong to their respective owners.
+Desktop and mobile captures in `public/work` show the seven projects supplied by Devraj Rana. The live URLs and names are in `src/content.ts`. Hisaab links to the public site at [hisaabb.lovable.app](https://hisaabb.lovable.app/) because the preview URL requested a login. The Delicios deployment displays the product name Bhookha. Project imagery and branding belong to their respective owners.
 
 ## Fonts and code
 

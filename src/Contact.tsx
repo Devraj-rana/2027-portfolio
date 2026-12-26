@@ -2,7 +2,7 @@ import {useRef, useState, type FormEvent} from 'react'
 import {ArrowLeft, ArrowUpRight, Check, Copy, Mail} from 'lucide-react'
 import {profile} from './content'
 import {makeDraft,type Draft} from './mail'
-import {Asterisk, Email, Footer, Magnetic, useApp} from './ui'
+import {Asterisk, Email, Footer, Link, Magnetic, useApp} from './ui'
 import {ProfileFan} from './ProfileFan'
 import {OpenSaved,useReferences} from './References'
 import './styles/contact.css'
@@ -51,7 +51,7 @@ export function Contact(){
       <div className="contact-message">
         <div className="eyebrow"><span className="status-dot"/>{profile.availability}</div>
         <h1>Let’s <Asterisk/><br/>talk<span className="accent">.</span></h1>
-        <p>Have a project in mind? Send me a little about it, or email me directly.</p>
+        <p>I’m Devraj Rana, a full-stack developer in Greater Noida, India. Tell me what you’d like to build.</p>
         <Email/>
         <ProfileFan/>
       </div>
@@ -76,6 +76,23 @@ export function Contact(){
           <p>Review your draft, then send it from your email app.</p>
         </div>
       </form>
+    </section>
+    <section className="brief-notes wrap" aria-labelledby="brief-guide">
+      <h2 id="brief-guide" data-reveal="">Before you write<span className="accent">.</span></h2>
+      <div className="brief-answers">
+        <article data-reveal="">
+          <h3>What can we build?</h3>
+          <p>I build websites, full-stack apps and interactive 3D experiences. See <Link href="/work/social-insight">Social Insight</Link> for an analytics app or try the effects in my <Link href="/lab">Motion Lab</Link>.</p>
+        </article>
+        <article data-reveal="">
+          <h3>What should I include?</h3>
+          <p>Tell me who will use the site and what they need to do first. A launch date, a rough budget or a link to your current site helps me plan the next step.</p>
+        </article>
+        <article data-reveal="">
+          <h3>Can I send examples?</h3>
+          <p>Yes. Bookmark projects on the <Link href="/work">Work page</Link> and select “Include saved project links” in the form. You can review every link before sending your email.</p>
+        </article>
+      </div>
     </section>
     <dialog className="draft-modal" ref={preview} aria-label="Your email draft" data-lenis-prevent="">
       <button className="back" onClick={()=>preview.current?.close()}><ArrowLeft size={16}/> Edit details</button>
