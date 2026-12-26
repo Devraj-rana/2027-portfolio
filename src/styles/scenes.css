@@ -1,0 +1,81 @@
+/* Each section has a stable layout box. Presentation stays readable with no script. */
+.hero-stage{--progress:0}
+.selected-work,.project-card,.footer{--arrival:1}
+.project-card,.case>.project-media,.toolbox{--depth:0}
+.story{--read:1}
+.portal-run{--opening:1;--caption:1;--drift:0;position:relative}
+@media(min-width:761px) and (min-height:650px){
+  html[data-motion=full] .hero-stage{position:relative;isolation:isolate;padding-bottom:50svh;margin-bottom:-50svh}
+  html[data-motion=full] .hero-stage .hero{position:sticky;top:0}
+  .hero-stage .intro{
+    opacity:clamp(0,1.16 - var(--progress)*1.82,1);
+    transform:translate3d(calc(-8vw * var(--progress) * var(--progress)),calc(1.15vh - var(--progress)*24vh),0) scale(calc(1 - .1*var(--progress)));
+    transform-origin:left center
+  }
+  .hero-stage .sculpture{
+    translate:calc(.2% - var(--progress)*22vw) calc(var(--progress)*-18svh);
+    scale:calc(1 + .37*var(--progress));
+    opacity:clamp(0,1.17 - var(--progress)*1.13,1)
+  }
+  .hero-stage .scroll-hint,.hero-stage .form-selector{
+    translate:0 calc(-12svh*var(--progress));opacity:clamp(0,1 - var(--progress)*7,1)
+  }
+  .hero-stage .atmosphere{scale:calc(1 + var(--progress)*.25)}
+  .selected-work{border-radius:calc((1 - var(--arrival))*7.2vw) calc((1 - var(--arrival))*7.2vw) 0 0}
+}
+.selected-work{isolation:isolate}
+.selected-work:before{
+  content:'';pointer-events:none;position:absolute;z-index:-1;inset:0;border-radius:inherit;
+  background:radial-gradient(ellipse 65% 21% at 45% -5%,#fa60233a,transparent 98%);opacity:calc(1 - var(--arrival)*.83)
+}
+.section-head h2{white-space:nowrap;perspective:8em}
+.section-head h2 span{
+  --lift:clamp(0,(1 - var(--arrival))*1.55 + var(--order)*.38 - .44,1);
+  display:inline-block;opacity:calc(1 - var(--lift));
+  transform-origin:50% bottom;
+  transform:translate3d(0,calc(.72em*var(--lift)),0) rotateX(calc(80deg*var(--lift))) rotateZ(calc(5deg*var(--lift)))
+}
+.section-head .magnetic{opacity:clamp(0,var(--arrival)*2,1);transform:translateY(calc((1 - var(--arrival))*24px))}
+.project-card{--rise:calc(1 - var(--arrival));--tilt:1;perspective:90vw}
+.project-card:nth-child(even){--tilt:-1}
+.project-card:focus-within{--rise:0;--depth:0}
+.project-card .project-art{
+  transform:translate3d(0,calc(43px*var(--rise)),0) rotateY(calc(12deg*var(--tilt)*var(--rise))) rotateX(calc(9deg*var(--rise))) scale(calc(1 - .095*var(--rise)));
+  opacity:clamp(0,1 - var(--rise)*.93,1);transform-origin:center 25%;
+}
+.project-card .project-caption{opacity:clamp(.02,1 - 1.6*var(--rise),1);transform:translate3d(0,calc(48px*var(--rise)),0)}
+.project-card .devices,.case>.project-media .devices{
+  translate:0 calc(var(--depth)*6%);rotate:calc(var(--depth)*-4deg)
+}
+.project-card .media-set:before,.case>.project-media .media-set:before{translate:calc(-4%*var(--depth)) 0}
+.project-card .media-set:after,.case>.project-media .media-set:after{opacity:.115}
+.project-card .project-art,.project-card .project-caption{backface-visibility:hidden}
+html[data-motion=full] .portal-run{padding-bottom:30svh}
+html[data-motion=full] .lab-portal{--fold:calc(1 - var(--opening));position:sticky;top:0;height:100svh;min-height:460px;
+  clip-path:inset(calc(var(--fold)*9%) calc(var(--fold)*25%) calc(var(--fold)*9%) calc(var(--fold)*25%) round calc(var(--fold)*58px))}
+.portal-run:focus-within{--opening:1!important;--caption:1!important}
+.portal-run .pond{
+  transform:translate3d(0,calc(-7%*var(--drift)),0) scale(calc(1 + (1 - var(--opening))*.27))
+}
+.portal-run .portal-copy{
+  opacity:var(--caption);transform:translate3d(0,calc((1 - var(--caption))*54px),0)
+}
+.portal-run .portal-copy h2{transform-origin:left bottom;scale:calc(.82 + var(--caption)*.18)}
+.story-word{opacity:clamp(.25,.25 + (var(--read)*1.27 - var(--position))*3.75,1)}
+.story-thought:focus-within .story-word{opacity:1}
+.toolbox>div{translate:calc((var(--depth) - 1)*2.5vw) 0}
+.footer-main{transform:translateY(calc(42px*(1 - var(--arrival))));opacity:clamp(0,var(--arrival)*2.45,1)}
+.footer-talk{transform:scale(calc(.88 + var(--arrival)*.12));transform-origin:left bottom}
+.footer-talk svg{rotate:calc(-35deg*(1 - var(--arrival)))}
+.footer-main:focus-within{--arrival:1}
+[data-reveal].pending:focus-within{opacity:1;transform:none}
+@media(max-width:760px){
+  .hero-stage .intro{opacity:clamp(0,1.08 - var(--progress)*1.5,1)}
+  .hero-stage .sculpture{scale:calc(1 + .12*var(--progress))}
+  .section-head h2{letter-spacing:-.078em}
+  .project-card{perspective:145vw}
+  html[data-motion=full] .portal-run{padding-bottom:14svh}
+  html[data-motion=full] .lab-portal{height:86svh;top:7svh;clip-path:inset(calc(var(--fold)*6%) calc(var(--fold)*15%) round calc(var(--fold)*38px))}
+  .portal-run .portal-copy{padding-bottom:max(38px,6svh)}
+}
+@media(max-height:500px){html[data-motion=full] .portal-run{padding-bottom:0}html[data-motion=full] .lab-portal{position:relative;top:auto;clip-path:none}}

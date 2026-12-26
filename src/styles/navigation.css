@@ -1,0 +1,66 @@
+/* An independently composited sheet bridges every route, including history. */
+.passage{
+  position:fixed;z-index:205;inset:0;pointer-events:none;isolation:isolate;overflow:hidden;
+  display:grid;place-items:center;color:#f7f5f1
+}
+.passage-sheet{
+  position:absolute;inset:-18% -7%;z-index:-1;
+  border-radius:50% / 12%;background:#101116;
+  background:radial-gradient(ellipse 62% 39% at 48% 0%,#ff60251c,transparent),#101116;
+  box-shadow:0 0 0 clamp(5px,1.6vh,22px) #ff6032,0 0 0 clamp(8px,2.9vh,36px) #ff60324a;
+}
+.passage-label{
+  display:flex;position:relative;white-space:pre;line-height:1.22;letter-spacing:-.07em;
+  font-size:min(15vw,calc(135vw / var(--length)),16svh,185px);font-weight:560;
+  perspective:6em;overflow:hidden;padding-inline:.15em
+}
+.passage-label span{
+  display:inline-block;transform-origin:center bottom;
+  animation:cross-letter .51s calc(.167s + .104s*var(--step)) cubic-bezier(.25,.75,.28,1) both
+}
+.passage-label span:last-child{color:#ff6032}
+@keyframes cross-letter{
+  0%{opacity:0;transform:translateY(calc(107%*var(--dir))) rotateX(calc(-74deg*var(--dir)))}
+  36%,59%{opacity:1;transform:translateY(0) rotateX(0)}
+  100%{opacity:0;transform:translateY(calc(-112%*var(--dir))) rotateX(calc(65deg*var(--dir)))}
+}
+/* A local wipe also reaches experiments displayed in the browser's top layer. */
+.viewer .lab-stage{overflow:hidden}
+.viewer .lab-art{animation:study-wipe .68s cubic-bezier(.66,0,.14,1) both}
+.lab-art:after{
+  content:'';pointer-events:none;position:absolute;inset:-1px;z-index:6;background:#ff6032;
+  animation:study-edge .62s cubic-bezier(.62,.05,.14,1) both
+}
+@keyframes study-wipe{from{clip-path:inset(0 100% 0 0);scale:1.052}to{clip-path:inset(0);scale:1}}
+@keyframes study-edge{from{translate:-14% 0;opacity:.92}to{translate:104% 0;opacity:0}}
+html[data-motion=reduced] .lab-art:after{display:none}
+.lab-caption [aria-live],.depth-caption [aria-live],.empty-search,.lens-info{animation:detail-up .5s var(--ease) both}
+@keyframes detail-up{from{opacity:0;translate:0 18px}}
+.work-page :is(.work-list,.project-grid)>*,.work-page .depth-stage{
+  --row:0;animation:result-in .54s calc(var(--row)*45ms) var(--ease) backwards
+}
+.work-page :is(.work-list,.project-grid)>:nth-child(2){--row:1}
+.work-page :is(.work-list,.project-grid)>:nth-child(3){--row:2}
+.work-page :is(.work-list,.project-grid)>:nth-child(4){--row:3}
+.work-page :is(.work-list,.project-grid)>:nth-child(5){--row:4}
+.work-page :is(.work-list,.project-grid)>:nth-child(6){--row:5}
+@keyframes result-in{from{opacity:0;translate:0 22px;scale:.982}}
+.brief-form>label{position:relative}
+.brief-form>label:after{
+  content:'';height:1px;position:absolute;inset:auto 0 0;pointer-events:none;background:var(--accent);
+  scale:0 1;transform-origin:right;transition:scale .5s var(--ease)
+}
+.brief-form>label:focus-within:after{scale:1 1;transform-origin:left}
+.brief-form>label :is(input,textarea):user-invalid{border-color:var(--accent)}
+.btn .lucide-check path,.email .lucide-check path{stroke-dasharray:28;animation:check-ink .48s var(--ease)}
+@keyframes check-ink{from{stroke-dashoffset:28}to{stroke-dashoffset:0}}
+.theme-toggle svg,.viewer .round svg{animation:icon-in .44s var(--ease) both}
+@keyframes icon-in{from{scale:.62;rotate:-55deg;opacity:0}}
+@media(max-width:760px){
+  .mobile-menu[open] nav:not(.socials) a{animation:menu-item .52s var(--ease) backwards}
+  .mobile-menu nav a:nth-child(2){animation-delay:50ms!important}
+  .mobile-menu nav a:nth-child(3){animation-delay:100ms!important}
+  .mobile-menu nav a:nth-child(4){animation-delay:150ms!important}
+  .mobile-menu nav a:nth-child(5){animation-delay:200ms!important}
+}
+@keyframes menu-item{from{opacity:0;translate:-20px 16px;rotate:1.2deg}}

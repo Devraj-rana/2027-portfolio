@@ -1,0 +1,20 @@
+.footer{position:relative;isolation:isolate;overflow:clip}
+.sunset{position:absolute;width:67%;height:100%;bottom:0;right:-12%;pointer-events:none;z-index:-1;opacity:.79;filter:saturate(1.14);
+  mask-image:linear-gradient(90deg,transparent,#000 62%),linear-gradient(180deg,transparent 0%,#000 40%,#000 64%,transparent 94%);
+  mask-composite:intersect}
+.footer-main .socials a{text-shadow:0 1px 8px #08090b99;color:#f0f0f0}
+[data-theme=light] .sunset{opacity:.53}
+[data-theme=light] .footer-main .socials a{text-shadow:none}
+.pour{position:fixed;width:48px;height:48px;right:max(17px,2vw);bottom:max(24px,4vh);z-index:18;display:grid;place-items:center;
+  border-radius:50%;overflow:hidden;border:1px solid #ffffff5c;box-shadow:0 5px 20px #0507122b;background:#15171c;color:white;
+  visibility:hidden;opacity:0;pointer-events:none;translate:0 20px;transition:visibility .3s,translate .48s var(--ease),opacity .3s,scale .4s var(--ease)}
+.pour.pour-visible{visibility:visible;opacity:1;pointer-events:auto;translate:0}
+.pour:hover{scale:1.1}
+.pour canvas,.pour svg{position:absolute}
+.pour canvas{width:100%;height:100%;inset:0}
+.pour svg{filter:drop-shadow(0 1px 3px #0003)}
+.pour:hover svg{animation:bounce .9s infinite}
+@media(max-width:760px){
+  .sunset{width:97%;right:-21%;height:74%;top:2%;opacity:.57}
+  .pour{width:40px;height:40px;bottom:max(14px,env(safe-area-inset-bottom));right:12px}
+}

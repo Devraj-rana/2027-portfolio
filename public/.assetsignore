@@ -1,0 +1,3 @@
+# The local Node preview uses these. Cloudflare negotiates its own compression.
+*.br
+*.gz

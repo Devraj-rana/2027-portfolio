@@ -1,0 +1,22 @@
+html[data-intro=load] .header,html[data-intro=load] .hero-in,html[data-intro=load] .display-line .glyph,html[data-intro=load] .sculpture-canvas,html[data-intro=load] .form-selector,html[data-intro=load] .scroll-hint{animation-play-state:paused}
+html[data-intro=load]::after{content:'';position:fixed;inset:0;z-index:100;background:#090a0c}
+.intro-screen{padding:0;margin:0;max-width:none;max-height:none;position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:transparent;color:#f5f5f3;border:0}
+.intro-screen::backdrop{background:transparent}
+.intro-screen canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.boot-row,.boot-label,.boot-number,.boot-top button{display:flex;align-items:center}
+.boot-row{position:absolute;left:var(--pad);right:var(--pad);gap:3vw;transition:opacity .16s}
+[data-intro=open] .boot-row{opacity:0}
+.boot-top{top:clamp(16px,4svh,52px);justify-content:space-between}
+.boot-top i{font-style:normal;margin:0 6px;color:var(--accent)}
+.boot-top button{height:40px;gap:14px}
+.boot-top button:focus:not(:focus-visible){outline:none}
+.boot-top button:focus-visible{outline-offset:2px;border-radius:40px;outline:1px solid #ffffff40;padding-inline:17px}
+.boot-top button:hover{color:var(--accent)}
+.boot-bottom{bottom:clamp(24px,5svh,72px)}
+.boot-label{gap:11px}
+.boot-track{height:1px;flex:1;background:#fff3}
+.boot-track span{display:block;height:100%;transform-origin:left;scale:0 1;background:#ff5926}
+.boot-number{height:1em;line-height:1;font-size:clamp(40px,5.3vw,96px);font-weight:510;letter-spacing:-.06em;align-items:start;overflow:clip;font-variant-numeric:tabular-nums}
+.boot-number span{will-change:transform;text-align:center}
+.boot-bottom sup{font-size:clamp(16px,1.6vw,36px);margin-left:calc(5px - 3vw);color:#ff6b3b;align-self:start;padding-top:4px}
+@media(max-width:540px){.boot-row{gap:5vw}.boot-bottom sup{margin-left:calc(5px - 5vw)}}

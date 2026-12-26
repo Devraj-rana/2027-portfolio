@@ -1,0 +1,44 @@
+.reel{position:fixed;inset:0;background:#08090d;border:0;margin:0;color:white;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:0}
+.reel[open]{display:grid;place-items:center;animation:appear .5s var(--ease)}
+.reel::backdrop{background:#000}
+.reel-controls,.reel-top{display:flex;align-items:center;position:absolute;left:0;right:0;z-index:4;gap:22px;padding:clamp(20px,3.4vw,64px);pointer-events:none}
+.reel-top{top:0;justify-content:space-between;background:linear-gradient(#09091180,transparent)}
+.reel .round,.reel input,.reel button,.reel a{pointer-events:auto}
+.reel-top .mono{color:#fff;display:flex;align-items:center;gap:12px;text-shadow:0 1px 6px #0007}
+.reel .round{background:#12121555;border-color:#ffffff42;backdrop-filter:blur(12px)}
+.reel .round:hover{background:white;color:#0a0a0c}
+.reel-controls{bottom:0;background:linear-gradient(transparent,#050609ce);padding-top:8vh}
+.reel-time{font:13px var(--mono);text-align:center;width:46px;text-shadow:0 1px 5px #0005}
+.reel-progress{position:relative;flex:1;height:40px;overflow:hidden;display:flex;align-items:center}
+.reel-progress input{position:absolute;cursor:ew-resize;width:100%;height:100%;margin:0;opacity:0;z-index:4}
+.reel-progress:focus-within{outline:1px solid white;border-radius:9px}
+.reel-progress span{display:block;position:relative;height:3px;background:linear-gradient(to right,white var(--played),#ffffff50 var(--played));width:100%;border-radius:5px;pointer-events:none}
+.reel-progress span::after{content:'';position:absolute;left:var(--played);width:11px;height:11px;top:50%;background:white;translate:-50% -50%;border-radius:100%}
+.reel-frame{position:absolute;inset:0;display:grid;place-items:center;isolation:isolate;overflow:hidden;--p:0}
+.reel-frame .project-media{display:contents;container-type:normal}
+.reel-frame .devices{margin:auto;width:min(102vw,103vh);height:min(75vw,74vh);container-type:inline-size;rotate:calc(-6deg + var(--p)*11deg);scale:calc(.85 + var(--p)*.20);transition:none;transform:none}
+.reel-frame .desktop-frame{width:100%;translate:0 calc(max(0,1 - 5 * var(--p)) * 12vh)}
+.reel-frame .media-phone .phone-frame{width:32%;rotate:-10deg}
+.reel-frame .media-pair .desktop-frame{width:92%}
+.reel-frame .media-pair .phone-frame{width:25%;transform:translate(145%,14%) rotate(4deg)}
+.reel-watermark{position:absolute;z-index:-1;pointer-events:none;white-space:nowrap;color:#fff6;font-size:22vw;font-weight:610;letter-spacing:-.092em;translate:calc(13% - var(--p)*26%) -12%;animation:none}
+.reel-card-title .mono{background:#08090cc4;color:white;padding:7px 12px;border-radius:30px;display:inline-block}.reel-card-title{position:absolute;left:4%;bottom:16%;text-shadow:0 1px 36px #0007;z-index:2;translate:calc(max(0,1 - 7 * var(--p)) * -18vw) 0}
+.reel-card-title h2{font-size:clamp(47px,6vw,120px);text-shadow:0 3px 24px #0005;line-height:1.07;margin-top:9px;letter-spacing:-.074em}
+.reel-caption{text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px;scale:calc(.94 + var(--p)*.14)}
+.reel-caption h2{font-size:min(14vw,24vh);letter-spacing:-.084em}
+.reel-caption .asterisk{width:clamp(50px,6vw,100px);height:auto}
+.reel-end{background:radial-gradient(ellipse at 100% 140%,#da552c,transparent 60%),#0c0d10}
+.reel-caption a{margin-top:16px}
+.reel-cut{position:absolute;inset:0;z-index:3;pointer-events:none;background:#101114;transform-origin:right center;transform:scaleX(max(0,1 - 11 * var(--p)))}
+.reel-cut:after{position:absolute;inset:0 0 0 auto;width:20%;content:'';background:var(--accent)}
+@media(max-width:760px){
+  .reel-time{font-size:11px;width:34px}
+  .reel-top,.reel-controls{padding:22px var(--pad);gap:12px}
+  .reel-controls{padding-top:60px}
+  .reel .round{width:40px;height:40px;flex-shrink:0}
+  .reel-frame .devices{width:88vw;height:75vw}
+  .reel-frame .media-phone .phone-frame{width:44%;border-radius:6cqw}
+  .reel-card-title{left:var(--gutter);bottom:13%}
+  .reel-card-title h2{font-size:9.2vw}
+  .reel-watermark{translate:calc(15% - var(--p)*30%) -115%;font-size:28vw}
+}

@@ -1,0 +1,77 @@
+# Devraj Rana — 2027 portfolio
+
+A React, TypeScript and Three.js portfolio with six case studies, ten interactive experiments, a 24-second project reel, and a contact page. The production build generates HTML for all 21 public routes plus a standalone 404 page.
+
+## Preview on Windows
+
+Double-click **Preview portfolio.cmd** in this folder. It serves the built site on the loopback interface and opens your default browser. The launcher uses Node.js 24 and needs no package installation when the supplied `dist` directory is present. Close its window to stop this copy of the server.
+
+For the single-file edition, run `npm run offline` and open **preview/Devraj-Rana.html**. It carries the fonts, shaders, artwork and project images. External links and sending an email still need the corresponding apps or network connection. Internal navigation uses hash URLs in this edition.
+
+## Develop
+
+Use Node.js 24 and npm. Open a terminal in this directory. On a fresh copy, install packages first.
+
+```powershell
+npm ci
+npm run dev -- --port 5180
+```
+
+Open [the development site](http://127.0.0.1:5180/) in a browser. Editing a source file updates the development site.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | Type-check all components and build settings |
+| `npm run font` | Regenerate the custom Rana Display wordmark font from the supplied vector coordinates |
+| `npm run verify` | Type-check, build pages, precompress, then run unit and local HTTP tests |
+| `npm test` | Repeat the tests against the current build |
+| `npm run preview` | Serve the current production build at [127.0.0.1:4180](http://127.0.0.1:4180/) |
+| `npm run offline` | Refresh the self-contained HTML file in the preview directory |
+
+Rebuild after editing for the launcher and standalone editions. The server indexes files when it starts, so restart it after a rebuild.
+
+## Customize
+
+- Edit `src/content.ts` to change the profile, social links, availability, live projects, descriptions, and experiment labels.
+- Edit `src/scene/opening.ts` to change `LOADING_MS` (2,000) and `REVEAL_MS` (1,500). They share a clock, so a late animation frame cannot extend the intended duration. The intro runs on a new homepage visit or reload. It accepts **Skip** and **Escape** and respects the visitor’s motion preference.
+- Edit `src/scene/renderer.ts`, `form.vert`, and `form.frag` for the WebGL artwork. The fourth shape projects a rotating Clifford torus from four dimensions. Each shape has a local fallback under `public/forms`.
+- Edit `scripts/lettering.mjs` and `scripts/weights.mjs` to change the variable font used for Devraj’s name. Run `npm run font` afterwards. Rana Display is a purpose-built wordmark font. General text uses local Inter and IBM Plex Mono.
+- The footer year is fixed at 2027 in `src/ui.tsx`. The opening label lives in `src/Intro.tsx` and the social preview is `public/share.jpg`.
+- Replace the 1503 × 680 and 384 × 863 project previews under `public/work` with WebP images using the existing filenames. The screenshot containers reserve those dimensions before downloads finish.
+
+## Where the motion appears
+
+The homepage wordmark reacts to pointer distance, touch, scroll and clicks in `src/Signature.tsx`. Each row keeps a fixed width while the letters change weight. `src/PageTransition.tsx` handles navigation and history. The Lab uses an in-place transition so the expanded viewer stays open. Scroll timing and the section effects live in `src/scrollMotion.ts` and `src/styles/scenes.css`.
+
+| Effect | Portfolio interaction |
+| --- | --- |
+| Glass shatter | The DR opening screen fractures to reveal the homepage |
+| Silk page | Interactive cloth behind the About flipbook |
+| Flashlight | Pointer-controlled illumination in Contact |
+| Pour scroll | The floating back-to-top button fills as you scroll |
+| Pond ripple | Move or tap the water in the homepage Motion Lab section |
+| Photo trail | Sweep over the homepage biography |
+| Sunset scroll | The sky and water change as the footer enters the viewport |
+| Follow text | A moving ring of type follows the mouse over the sculpture |
+| Book flip | Drag the corners or use the arrows in About |
+| Liquid glass | Use the magnifier beside Interface in any case study |
+
+The Lab includes full-size versions of all ten effects. Use the selector to change studies on a phone. The main sculpture supports drag, arrow keys and Enter. The footer motion switch stops automatic animation. The theme button changes the colour scheme with a radial wipe.
+
+## Contact and saved work
+
+Visitors can search, filter, switch between grid, list and carousel, and save project references. The saved-work drawer supports dragging, keyboard movement, swipe removal and undo. It stores only the chosen public project slugs on the visitor’s device. Theme and motion preferences also stay in the browser.
+
+Contact opens a reviewable draft addressed to **devrajnara@gmail.com**. Visitors can include saved project links, open their email app, or copy the draft. They send the email themselves. No enquiries, passwords, tracking identifiers or private API keys are collected by the site. No mail server is configured.
+
+## Deployment
+
+The Cloudflare Worker `2027-portfolio` is linked to `main` in [Devraj-rana/2027-portfolio](https://github.com/Devraj-rana/2027-portfolio). Cloudflare runs `npm run build` and then `npx wrangler deploy` from the repository root. `wrangler.jsonc` serves the generated `dist` directory and returns the branded `404.html` for unknown routes. Production headers live in `public/_headers`.
+
+For daily edits, run `npm run dev -- --port 5180` and preview the changes locally. Run `npm run verify` before publishing. Stage the intended changes, review `git diff --cached`, then commit and run `git push origin main` once. Cloudflare builds the pushed revision automatically. Local previews, secrets, build output and dependencies are excluded from Git.
+
+Set `SITE_URL` to the final public origin before a production build. The build also accepts a Cloudflare Pages or Vercel production hostname. A known origin enables canonical links, absolute sharing images and a sitemap. Local builds deliberately omit canonical URLs and a sitemap when the origin is unknown.
+
+The bundled local server supports Brotli and gzip negotiation, conditional requests, immutable caching for hashed assets, request timeouts and optional structured response logs. Set `DR_LOG=1` for local testing to print timings and the rolling p95 for the last 200 static responses. Public hosting controls its own delivery and monitoring.
+
+See [ARTWORK.md](ARTWORK.md) for assets and attribution.
