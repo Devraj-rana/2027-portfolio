@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.cache/
+.vite/
+.DS_Store
+*.local
+*.log
+.env*
+!.env.example
+.vercel/
+.wrangler/
+.dev.vars*
+*.tsbuildinfo
+/preview/
