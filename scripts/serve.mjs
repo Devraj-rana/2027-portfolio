@@ -11,7 +11,7 @@ const types={
   '.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
   '.js':'text/javascript; charset=utf-8','.txt':'text/plain; charset=utf-8',
   '.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp',
-  '.jpg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.xml':'application/xml',
+  '.mp3':'audio/mpeg','.jpg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.xml':'application/xml',
 }
 const root=fileURLToPath(new URL('../dist/',import.meta.url))
 
@@ -66,13 +66,29 @@ export async function preview({log=false}={}){
     res.setHeader('ETag',item.etag)
     res.setHeader('Content-Type',types[extname(url)])
     res.setHeader('Cache-Control',url.startsWith('/assets/')?'public, max-age=31536000, immutable':
-      url.endsWith('.webp')?'public, max-age=86400':'no-cache')
+      (url.endsWith('.webp')||url.endsWith('.mp3'))?'public, max-age=86400':'no-cache')
     if(req.headers['if-none-match']===item.etag&&res.statusCode===200){
       res.statusCode=304;res.end();return
     }
-    res.setHeader('Content-Length',item.size)
+    let start=0,end=item.size-1
+    if(url.endsWith('.mp3')){
+      res.setHeader('Accept-Ranges','bytes')
+      const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'')
+      if(req.method==='GET'&&range&&(range[1]||range[2])){
+        start=range[1]?Number(range[1]):Math.max(0,item.size-Number(range[2]))
+        if(range[1]&&range[2])end=Math.min(end,Number(range[2]))
+        if(start>end){
+          res.writeHead(416,{'Content-Range':'bytes */'+item.size})
+          res.end()
+          return
+        }
+        res.statusCode=206
+        res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+item.size)
+      }
+    }
+    res.setHeader('Content-Length',end-start+1)
     if(req.method==='HEAD'){res.end();return}
-    try{await pipeline(createReadStream(item.file),res)}
+    try{await pipeline(createReadStream(item.file,{start,end}),res)}
     catch{if(!res.destroyed)res.destroy()}
   })
   server.headersTimeout=10000

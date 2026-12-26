@@ -13,6 +13,10 @@ The built-in ImageGen tool created four still images for the interactive studies
 | `public/lab/relay.webp` | A young adult male sprinter facing right in a neon chartreuse technical jacket and wraparound sunglasses. Street sports editorial photography with 35 mm panning blur and a pale grey background. |
 | `public/lab/still.webp` | A minimal cantilevered travertine gallery on a Mediterranean slope with a circular opening, olive tree, steps, sharp afternoon shadows and pale blue sky. |
 
+## Project reel
+
+The reel draws a parametric ribbon with Canvas and animates each device, title and transition from the audio playhead. The original 36-second instrumental was generated with OpenAI Sound for this portfolio. The published MP3 is a stereo encode of the full recording.
+
 ## Project previews
 
 Desktop and mobile captures in `public/work` show the seven projects supplied by Devraj Rana. The live URLs and names are in `src/content.ts`. Hisaab links to the public site at [hisaabb.lovable.app](https://hisaabb.lovable.app/) because the preview URL requested a login. The Delicios deployment displays the product name Bhookha. Project imagery and branding belong to their respective owners.

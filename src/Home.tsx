@@ -19,7 +19,7 @@ export function Home(){
         if(window.scrollY>innerHeight*.24&&e.target.matches(':focus-visible'))scrollTo(0)
       }}>
       <div className="atmosphere" aria-hidden="true"/>
-      <Sculpture onChange={setShape} pulse={pulse}/>
+      <Sculpture onChange={setShape} pulse={pulse} paused={reel}/>
       <div className="intro">
         <div className="eyebrow status hero-in"><span className="status-dot"/>{profile.availability}</div>
         <Signature shape={shape} pulse={()=>sendPulse(n=>n+1)}/>

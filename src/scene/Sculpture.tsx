@@ -6,8 +6,8 @@ import {Counter} from '../Kinetics'
 import {useApp,Magnetic} from '../ui'
 
 type Engine = ReturnType<typeof import('./renderer').createSculpture>
-export function Sculpture({initial=0,simple=false,onChange,pulse=0}:{
-  initial?:number;simple?:boolean;onChange?:(shape:number)=>void;pulse?:number
+export function Sculpture({initial=0,simple=false,onChange,pulse=0,paused=false}:{
+  initial?:number;simple?:boolean;onChange?:(shape:number)=>void;pulse?:number;paused?:boolean
 }){
   const {reduced}=useApp()
   const [index,setIndex]=useState(initial)
@@ -18,8 +18,9 @@ export function Sculpture({initial=0,simple=false,onChange,pulse=0}:{
   const canvas=useRef<HTMLCanvasElement>(null)
   const host=useRef<HTMLDivElement>(null)
   const engine=useRef<Engine | null>(null)
-  const input=useRef({form:initial,x:0,y:0,scroll:0,dragX:0,dragY:0,pulse:0,reduced,dragging:false})
+  const input=useRef({form:initial,x:0,y:0,scroll:0,dragX:0,dragY:0,pulse:0,reduced,paused,dragging:false})
   const start=useRef([0,0,0,0])
+  useEffect(()=>{input.current.paused=paused;if(!paused)engine.current?.invalidate()},[paused])
   useEffect(()=>{input.current.reduced=reduced;engine.current?.invalidate()},[reduced])
   useEffect(()=>{
     if(!pulse||input.current.reduced)return

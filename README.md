@@ -2,13 +2,19 @@
 
 [Visit devrajrana.dev](https://devrajrana.dev/) · [Projects](https://devrajrana.dev/work) · [Motion Lab](https://devrajrana.dev/lab) · [Contact](https://devrajrana.dev/contact)
 
-A React, TypeScript and Three.js portfolio with seven case studies, ten interactive experiments, a 27-second project reel, and a contact page. The production build generates HTML for all 22 public routes plus a standalone 404 page.
+A React, TypeScript and Three.js portfolio with seven case studies, ten interactive experiments, a 36-second project reel with an original instrumental score, and a contact page. The production build generates HTML for all 22 public routes plus a standalone 404 page.
 
 ## Preview on Windows
 
 Double-click **Preview portfolio.cmd** in this folder. It serves the built site on the loopback interface and opens your default browser. The launcher uses Node.js 24 and needs no package installation when the supplied `dist` directory is present. Close its window to stop this copy of the server.
 
-For the single-file edition, run `npm run offline` and open **preview/Devraj-Rana.html**. It carries the fonts, shaders, artwork and project images. External links and sending an email still need the corresponding apps or network connection. Internal navigation uses hash URLs in this edition.
+For the single-file edition, run `npm run offline` and open **preview/Devraj-Rana.html**. It carries the fonts, shaders, artwork, project images and soundtrack. External links and sending an email still need the corresponding apps or network connection. Internal navigation uses hash URLs in this edition.
+
+## Project reel
+
+Choose **Play reel** on the homepage. The audio loads on demand. Use M for sound, the transport controls to switch chapters and Escape to exit. The player pauses when the tab is hidden. If sound is unavailable, the visual timeline continues silently.
+
+Project order in `src/content.ts` also controls the homepage selection and the reel chapters. The 36-second score in `public/audio/dr-reel.mp3` has one four-second opening, seven project shots and a closing title. When changing the number of shots, adjust the score, timeline and corresponding timing test together.
 
 ## Develop
 

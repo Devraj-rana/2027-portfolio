@@ -29,6 +29,7 @@ function surface(hoops: boolean, compact: boolean) {
 }
 
 type Inputs = {
+  paused?: boolean;
   form: number; x: number; y: number; scroll: number; dragX: number; dragY: number;
   pulse: number; reduced: boolean; dragging: boolean
 }
@@ -71,7 +72,7 @@ export function createSculpture(canvas: HTMLCanvasElement, controls: Inputs, rea
   }
   function render(now: number){
     frame=0
-    if(!visible || disposed || document.hidden || gl!.isContextLost())return
+    if(!visible || disposed || controls.paused || document.hidden || gl!.isContextLost())return
     const delta=last?Math.min(.07,(now-last)*.001):0
     last=now
     const still=controls.reduced

@@ -18,7 +18,7 @@ if(chunks.length!==1)throw Error('Standalone export requires one script.')
 const js=chunks[0].code.replace(/<\/script/gi,'<\\/script')
 let css=assets.filter(a=>a.fileName.endsWith('.css')).map(a=>a.source).join('\n')
 const data=async(name,mime)=>'data:'+mime+';base64,'+(await readFile('public/'+name)).toString('base64')
-const images={}
+const images={'/audio/dr-reel.mp3':await data('audio/dr-reel.mp3','audio/mpeg')}
 for(const folder of ['work','forms','lab']){
   for(const file of await readdir('public/'+folder)){
     if(!file.endsWith('.webp'))continue
@@ -28,7 +28,7 @@ for(const folder of ['work','forms','lab']){
 }
 css=css.replace(/url\(["']?(\/(?:lab|forms)\/[-a-z0-9]+\.webp)["']?\)/g,(_,key)=>'var(--art-'+key.split('/').pop().split('.')[0]+')')
 if(/url\(["']?\//.test(css))throw Error('Unbundled static asset in standalone styles.')
-const seed='window.portfolioImages='+JSON.stringify(images)+';for(const [key,url] of Object.entries(window.portfolioImages)){if(!key.startsWith("/work/"))document.documentElement.style.setProperty("--art-"+key.split("/").pop().slice(0,-5),"url("+url+")")}'
+const seed='window.portfolioImages='+JSON.stringify(images)+';for(const [key,url] of Object.entries(window.portfolioImages)){if(!key.startsWith("/work/")&&key.endsWith(".webp"))document.documentElement.style.setProperty("--art-"+key.split("/").pop().slice(0,-5),"url("+url+")")}'
 const icon=await data('mark.svg','image/svg+xml')
 const html=(await readFile('index.html','utf8'))
   .replace(/<link rel="preload"[^>]*>/g,'')

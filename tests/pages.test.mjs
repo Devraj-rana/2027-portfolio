@@ -43,6 +43,34 @@ test('Every deep link returns its own complete HTML document',async()=>{
   assert.ok((await stat('dist/share.jpg')).size>1024)
 })
 
+test('Both compiled reel layouts keep paired phones to the right of desktop content',async()=>{
+  const html=await readFile('dist/index.html','utf8')
+  const stylesheet=html.match(/href="(\/assets\/[^"]+\.css)"/)[1]
+  const css=await readFile('dist'+stylesheet,'utf8')
+  const frames=Array.from(css.matchAll(/\.reel-studio \.media-pair \.phone-frame\s*\{([^}]+)\}/g),m=>m[1])
+  assert.equal(frames.length,2)
+  for(const rule of frames){
+    const width=Number(rule.match(/\bwidth:\s*([\d.]+)%/)?.[1])
+    const right=Number(rule.match(/\bright:\s*([\d.]+)%/)?.[1])
+    assert.ok(right>=3&&right+width<=35,'The phone should stay in the right third')
+  }
+})
+
+test('The reel soundtrack is served as seekable audio, including byte ranges',async()=>{
+  const path='/audio/dr-reel.mp3'
+  const track=await readFile('public'+path)
+  const head=await get(path,{method:'HEAD'})
+  assert.equal(head.headers.get('content-type'),'audio/mpeg')
+  assert.equal(Number(head.headers.get('content-length')),track.length)
+  assert.equal(head.headers.get('accept-ranges'),'bytes')
+  for(const [range,from,to] of [['0-1',0,2],['128-255',128,256],['-96',track.length-96,track.length]]){
+    const part=await get(path,{headers:{Range:'bytes='+range}})
+    assert.equal(part.status,206)
+    assert.deepEqual(Buffer.from(await part.arrayBuffer()),track.subarray(from,to))
+  }
+  assert.equal((await get(path,{headers:{Range:'bytes='+track.length+'-'}})).status,416)
+})
+
 test('Unknown URLs get the branded 404 with no indexing',async()=>{
   const response=await get('/unknown/page')
   assert.equal(response.status,404)
