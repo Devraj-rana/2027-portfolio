@@ -75,7 +75,7 @@ Contact opens a reviewable draft addressed to **contact@devrajrana.dev**. Visito
 
 ## Deployment
 
-The Cloudflare Worker `2027-portfolio` is linked to `main` in [Devraj-rana/2027-portfolio](https://github.com/Devraj-rana/2027-portfolio). Cloudflare runs `npm run build` and then `npx wrangler deploy` from the repository root. `wrangler.jsonc` serves the generated `dist` directory and returns the branded `404.html` for unknown routes. Production headers live in `public/_headers`.
+The Cloudflare Worker `2027-portfolio` is linked to `main` in [Devraj-rana/2027-portfolio](https://github.com/Devraj-rana/2027-portfolio). Cloudflare runs `npm run build` and then `npx wrangler deploy` from the repository root. `wrangler.jsonc` serves the generated `dist` directory and returns the branded `404.html` for unknown routes. Static headers live in `public/_headers`. The reel soundtrack goes through `scripts/reel-worker.mjs` so browsers can seek by byte range. Matched pages and other assets still use the static service. See [Cloudflare’s range request guidance](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests).
 
 For daily edits, run `npm run dev -- --port 5180` and preview the changes locally. Run `npm run verify` before publishing. Stage the intended changes, review `git diff --cached`, then commit and run `git push origin main` once. Cloudflare builds the pushed revision automatically. Local previews, secrets, build output and dependencies are excluded from Git.
 

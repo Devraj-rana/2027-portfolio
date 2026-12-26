@@ -1,5 +1,6 @@
 // Local static preview. Only regular files in the build manifest are served.
 import {createServer} from 'node:http'
+import {audioRange} from './audio-range.mjs'
 import {createReadStream} from 'node:fs'
 import {stat,readdir} from 'node:fs/promises'
 import {pipeline} from 'node:stream/promises'
@@ -73,17 +74,14 @@ export async function preview({log=false}={}){
     let start=0,end=item.size-1
     if(url.endsWith('.mp3')){
       res.setHeader('Accept-Ranges','bytes')
-      const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'')
-      if(req.method==='GET'&&range&&(range[1]||range[2])){
-        start=range[1]?Number(range[1]):Math.max(0,item.size-Number(range[2]))
-        if(range[1]&&range[2])end=Math.min(end,Number(range[2]))
-        if(start>end){
-          res.writeHead(416,{'Content-Range':'bytes */'+item.size})
-          res.end()
-          return
-        }
-        res.statusCode=206
-        res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+item.size)
+      const validator=req.headers['if-range']
+      const range=audioRange(req.headers.range,item.size)
+      if(req.method==='GET'&&range&&(!validator||validator===item.etag)){
+        res.statusCode=range.status
+        res.setHeader('Content-Range',range.contentRange)
+        if(range.status===416){res.end();return}
+        start=range.start
+        end=range.end
       }
     }
     res.setHeader('Content-Length',end-start+1)
