@@ -49,7 +49,7 @@ export function Magnetic({children,amount=.18,className=''}:{children:ReactNode;
   }} onPointerLeave={e=>{e.currentTarget.style.translate=''}}>{children}</span>
 }
 const menu=[['Home','/'],['Work','/work'],['About','/about'],['Lab','/lab']] as const
-function Theme(){
+export function Theme(){
   const {reduced}=useApp()
   const [light,setLight]=useState(false)
   useMountLayout(()=>setLight(document.documentElement.dataset.theme==='light'),[])

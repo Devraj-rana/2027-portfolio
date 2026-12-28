@@ -76,7 +76,7 @@ test('About, project and Lab markup identifies actual people, collections and ca
   const links=body=>Array.from(body.matchAll(/href="\/work\/([a-z-]+)"/g),m=>m[1])
   const order=['bhookha','pakhi-nest','vinay-vishal','chill-yard','hisaab','bachat-bites','social-insight']
   assert.deepEqual([...new Set(links(work))].slice(0,order.length),order)
-  assert.deepEqual([...new Set(links(home))],order.slice(0,4))
+  assert.deepEqual([...new Set(links(home))],order)
   assert.ok((await html('/contact')).includes('mailto:'+profile.email))
 })
 

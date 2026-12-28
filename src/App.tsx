@@ -3,6 +3,8 @@ import {flushSync} from 'react-dom'
 import Lenis from 'lenis'
 import {startScenes,glideTime,glideEase} from './scrollMotion'
 import {Home} from './Home'
+import {SpatialHome} from './SpatialHome'
+import {Orbit} from 'lucide-react'
 import {currentPath,destination} from './runtime'
 import {Intro} from './Intro'
 import {References} from './References'
@@ -19,6 +21,15 @@ const preference='dr-motion'
 export function App({url}:{url:string}){
   const [path,setPath]=useState(normalizedPath(url))
   const [reduced,setReduced]=useState(false)
+  const [standard,setStandard]=useState(false)
+  const immersive=path==='/'&&!standard
+  function view(regular:boolean){
+    travel('/',false,()=>{
+      flushSync(()=>setStandard(regular))
+      if(lenis.current)lenis.current.scrollTo(0,{immediate:true,force:true})
+      else window.scrollTo(0,0)
+    })
+  }
   const lenis=useRef<Lenis | null>(null)
   const main=useRef<HTMLElement>(null)
   const {travel,overlay,cancel}=usePageTransition(reduced)
@@ -41,7 +52,7 @@ export function App({url}:{url:string}){
   }
   useMountLayout(()=>{
     document.documentElement.dataset.motion = reduced?'reduced':'full'
-    if(reduced)return
+    if(reduced||immersive)return
     const scroller=new Lenis({
       autoRaf:true,lerp:.088,smoothWheel:true,wheelMultiplier:.96,
       smoothKeyboard:true,syncTouch:false,allowNestedScroll:false,
@@ -49,7 +60,7 @@ export function App({url}:{url:string}){
     })
     lenis.current=scroller
     return ()=>{scroller.destroy();lenis.current=null}
-  },[reduced])
+  },[reduced,immersive])
 
   const scrollTo=useCallback((target:number|string)=>{
     const el=typeof target==='string'?document.querySelector<HTMLElement>(target):target
@@ -62,9 +73,9 @@ export function App({url}:{url:string}){
 
   useEffect(()=>{
     syncPageHead(getRoute(path))
-    if(reduced||!window.IntersectionObserver||!main.current)return
+    if(immersive||reduced||!window.IntersectionObserver||!main.current)return
     return startScenes(main.current)
-  },[path,reduced])
+  },[path,reduced,immersive])
 
   const navigate=useCallback((next:string,replace=false,restore?:number)=>{
     const dest=normalizedPath(next)
@@ -102,10 +113,12 @@ export function App({url}:{url:string}){
     <Cursor/>
     <Intro/>
     {overlay}
-    <Header/>
-    {!path.startsWith('/lab')&&<ScrollArt gauge/>}
+    {!immersive&&<Header/>}
+    {!immersive&&!path.startsWith('/lab')&&<ScrollArt gauge/>}
     <main id="main" tabIndex={-1} ref={main}>
-      {path==='/'?<Home/>:<Pages path={path}/>}
+      {immersive?<SpatialHome pageView={()=>view(true)}/>:path==='/'?<><Home/>
+        <button className="btn page-experience" onClick={()=>view(false)}><Orbit size={17}/>3D view</button>
+      </>:<Pages path={path}/>}
     </main>
     </References>
   </AppContext.Provider>

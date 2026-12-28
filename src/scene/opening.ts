@@ -1,3 +1,4 @@
+import {monogramPath} from './mark.ts'
 import {fracture} from '../lab/fracture.ts'
 
 export const LOADING_MS=2000
@@ -62,9 +63,9 @@ function lines(ctx:CanvasRenderingContext2D, progress:number, radius:number, sec
   ctx.save()
   ctx.globalCompositeOperation='lighter'
   const glow=ctx.createRadialGradient(0,0,0,0,0,sc*1.65)
-  glow.addColorStop(0,'#fe3a0010')
-  glow.addColorStop(.57,'#ff420025')
-  glow.addColorStop(1,'#ff2d0000')
+  glow.addColorStop(0,'#9ae9ff10')
+  glow.addColorStop(.57,'#3579ff25')
+  glow.addColorStop(1,'#5782ff00')
   ctx.fillStyle=glow
   ctx.fillRect(-sc*2,-sc*2,sc*4,sc*4)
   for(let i=0;i<loops;i++){
@@ -83,7 +84,7 @@ function lines(ctx:CanvasRenderingContext2D, progress:number, radius:number, sec
     ctx.closePath()
     const bright=i%13===0
     ctx.lineWidth=(bright?1.35:.7)*Math.max(.8,radius/250)
-    ctx.strokeStyle=a>.7?'#ffdfbc':a>.44?'#ff571a':'#ff2800'
+    ctx.strokeStyle=a>.7?'#ffdfa5':a>.44?'#95dcff':'#308fff'
     ctx.globalAlpha=(bright?.84:(a>.7?.24:.41))*(.56+.44*end)
     ctx.stroke()
   }
@@ -92,7 +93,7 @@ function lines(ctx:CanvasRenderingContext2D, progress:number, radius:number, sec
     const r=sc*(1.06+.55*((i*31)%45)/45)
     ctx.beginPath()
     ctx.arc(r*Math.cos(a),r*Math.sin(a)*.93,i%10===0?1.65:.91,0,tau)
-    ctx.fillStyle=i%5===0?'#ffac8b':'#ff4e22'
+    ctx.fillStyle=i%5===0?'#ffac8b':'#6fcfff'
     ctx.globalAlpha=.24+.62*Math.sin(2*t+i)**2
     ctx.fill()
   }
@@ -136,11 +137,11 @@ function breakScreen(canvas:HTMLCanvasElement,ctx:CanvasRenderingContext2D){
       ctx.fill(shape)
       if(p>0){
         ctx.globalAlpha=opacity*(.24*glint+.052*Math.sin(p*Math.PI))
-        ctx.fillStyle=c>.7?'#ff854e':'#d3e4fa'
+        ctx.fillStyle=c>.7?'#a6e9ff':'#d3e4fa'
         ctx.fill(shape)
         ctx.globalAlpha=opacity*(.53+.43*glint)
       }
-      ctx.strokeStyle=p===0?'#090a0c':b>.65?'#ff905f':'#e8f3ff'
+      ctx.strokeStyle=p===0?'#030812':b>.65?'#96d8ff':'#e8f3ff'
       ctx.lineWidth=p===0?1.25:.65+glint*1.5
       ctx.stroke(shape)
       ctx.restore()
@@ -151,7 +152,7 @@ function breakScreen(canvas:HTMLCanvasElement,ctx:CanvasRenderingContext2D){
 export function opening(canvas:HTMLCanvasElement, digits:HTMLElement, progress:HTMLElement, reveal:()=>void, done:()=>void){
   const ctx=canvas.getContext('2d')
   if(!ctx){done();return ()=>{}}
-  const logo=new Path2D('M9 1h13c11 0 16 7 13 17C32 28 24 33 14 33H0L6 12h9l-4 13h5c5 0 9-3 10-8 2-5-1-8-6-8H7z M32 1h20c9 0 13 5 11 12-1 5-5 9-11 10l6 10H47l-8-16h10c3 0 5-2 5-5 0-2-1-3-4-3H38c-1-3-3-6-6-8ZM29 33c4-2 8-8 9-13l6 13z')
+  const logo=new Path2D(monogramPath)
   const w=canvas.clientWidth,h=canvas.clientHeight
   const ratio=Math.min(devicePixelRatio,1.6,1800/Math.max(w,h))
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
@@ -169,7 +170,7 @@ export function opening(canvas:HTMLCanvasElement, digits:HTMLElement, progress:H
       })
       const c=ctx!
       c.setTransform(ratio,0,0,ratio,0,0)
-      c.fillStyle='#090a0c'
+      c.fillStyle='#030812'
       c.fillRect(0,0,w,h)
       c.translate(w/2,h/2)
       lines(c,p,radius,elapsed*.001)

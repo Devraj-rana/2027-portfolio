@@ -4,6 +4,16 @@
 
 A React, TypeScript and Three.js portfolio with seven case studies, ten interactive experiments, a 36-second project reel with an original instrumental score, and a contact page. The production build generates HTML for all 22 public routes plus a standalone 404 page.
 
+## Exploring the homepage
+
+Scroll, use the arrow keys, or drag on the sky to move between Intro, About, Work and Contact. The navigation and the progress line jump to specific scenes. Enter a project to see its full case study. Back returns you to that project group. The list icon opens page view and **3D view** returns to the particle experience.
+
+The portfolio starts silent. The speaker enables the original score, which pauses while the reel is open. The motion button follows the system preference until the visitor chooses an override. WebGL2 draws the particles and orbiting DR mark. Browsers without it use Canvas 2D and the vector mark. Both modes follow the same scroll position.
+
+- Edit the profile and project order in `src/content.ts` and the About copy in `src/SpatialHome.tsx`.
+- Adjust wheel, drag and keyboard navigation in `src/scene/flight.ts`. Each About scene has its own shape. Work shows project pairs on wide screens and one project at a time in portrait.
+- The GPU program lives in `src/scene/field.vert` and `src/scene/field.frag`. The renderer in `src/scene/universe.ts` scales its particle count with the viewport and stops when the tab is hidden.
+
 ## Preview on Windows
 
 Double-click **Preview portfolio.cmd** in this folder. It serves the built site on the loopback interface and opens your default browser. The launcher uses Node.js 24 and needs no package installation when the supplied `dist` directory is present. Close its window to stop this copy of the server.
