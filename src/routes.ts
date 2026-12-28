@@ -7,7 +7,7 @@ export const normalizedPath=(s:string)=>s.split(/[?#]/)[0].replace(/\/index\.htm
 export const routes = [
   {path:'/',label:profile.name,title:profile.name+' — '+profile.role+' in '+profile.location,description:profile.headline},
   {path:'/work',label:'Work',title:'Web Development Projects — '+profile.name,
-    description:'Explore '+profile.name+'’s web development portfolio, including Social Insight for Instagram analytics, Bachat Bites for food rescue and Hisaab for shared expenses.'},
+    description:'Explore '+profile.name+'’s web development projects, from Bhookha and Pakhi Nest Lunch to Hisaab and Social Insight. See the interfaces and try each app.'},
   {path:'/about',label:'About',title:'About '+profile.name+' — '+profile.role,
     description:'Meet '+profile.name+', a developer from Roorkee based in Greater Noida, India. Learn how he works with React, TypeScript, Node.js, Three.js and WebGL.'},
   {path:'/lab',label:'Motion Lab',title:'Motion Lab — Interactive 3D and WebGL by '+profile.name,

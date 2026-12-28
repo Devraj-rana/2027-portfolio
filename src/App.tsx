@@ -4,13 +4,16 @@ import Lenis from 'lenis'
 import {startScenes,glideTime,glideEase} from './scrollMotion'
 import {Home} from './Home'
 import {SpatialHome} from './SpatialHome'
-import {Orbit} from 'lucide-react'
+import type {SceneBookmark} from './scene/flight'
+import {ViewSwitch,useSoundtrack} from './PortfolioControls'
+import {Reel} from './Reel'
 import {currentPath,destination} from './runtime'
 import {Intro} from './Intro'
 import {References} from './References'
 import {Cursor} from './Cursor'
 import {ScrollArt} from './ScrollArt'
-import {AppContext, Header, useMountLayout} from './ui'
+import {Header} from './ui'
+import {AppContext,useMountLayout} from './appContext'
 import {getRoute,normalizedPath} from './routes'
 import {Pages} from './Pages'
 import {syncPageHead} from './metadata'
@@ -22,14 +25,15 @@ export function App({url}:{url:string}){
   const [path,setPath]=useState(normalizedPath(url))
   const [reduced,setReduced]=useState(false)
   const [standard,setStandard]=useState(false)
-  const immersive=path==='/'&&!standard
-  function view(regular:boolean){
-    travel('/',false,()=>{
-      flushSync(()=>setStandard(regular))
-      if(lenis.current)lenis.current.scrollTo(0,{immediate:true,force:true})
-      else window.scrollTo(0,0)
-    })
-  }
+  const [reel,showReel]=useState(false)
+  const home=path==='/'
+  const immersive=home&&!standard
+  const sound=useSoundtrack(home,reel)
+  const classicY=useRef(0)
+  const bookmark=useRef<SceneBookmark|null>(null)
+  useMountLayout(()=>{
+    try{setStandard(localStorage.getItem('dr-portfolio-view')==='classic')}catch{/* Default to 3D. */}
+  },[])
   const lenis=useRef<Lenis | null>(null)
   const main=useRef<HTMLElement>(null)
   const {travel,overlay,cancel}=usePageTransition(reduced)
@@ -88,7 +92,8 @@ export function App({url}:{url:string}){
         if(replace)history.replaceState({y:0},'',destination(next))
         else history.pushState({y:0},'',destination(next))
       }
-      flushSync(()=>setPath(dest))
+      if(dest==='/')bookmark.current=null
+      flushSync(()=>{showReel(false);setPath(dest)})
       if(!lab){
         main.current?.focus({preventScroll:true})
         lenis.current?.resize()
@@ -108,18 +113,41 @@ export function App({url}:{url:string}){
     return ()=>window.removeEventListener('popstate',pop)
   },[navigate])
 
+  function switchView(classic:boolean){
+    if(home&&classic===standard)return
+    try{localStorage.setItem('dr-portfolio-view',classic?'classic':'3d')}catch{/* Session only. */}
+    if(!home){setStandard(classic);navigate('/');return}
+    if(standard)classicY.current=window.scrollY
+    const apply=()=>{
+      flushSync(()=>setStandard(classic))
+      if(classic){
+        if(lenis.current){lenis.current.resize();lenis.current.scrollTo(classicY.current,{immediate:true,force:true})}
+        else window.scrollTo(0,classicY.current)
+      }
+      document.querySelector<HTMLButtonElement>('.view-switch [aria-pressed=true]')?.focus({preventScroll:true})
+    }
+    if(reduced||!document.startViewTransition){apply();return}
+    const root=document.documentElement
+    root.classList.add('changing-view')
+    const transition=document.startViewTransition(apply)
+    transition.finished.finally(()=>root.classList.remove('changing-view'))
+  }
+  const selector=<ViewSwitch classic={standard} home={home} change={switchView}/>
+  const openReel=()=>showReel(true)
+
   return <AppContext.Provider value={{path,reduced,motion,navigate,scrollTo}}>
     <References>
     <Cursor/>
     <Intro/>
     {overlay}
-    {!immersive&&<Header/>}
+    {sound.media}
+    {!immersive&&<Header selector={selector} music={sound.button}/>}
     {!immersive&&!path.startsWith('/lab')&&<ScrollArt gauge/>}
     <main id="main" tabIndex={-1} ref={main}>
-      {immersive?<SpatialHome pageView={()=>view(true)}/>:path==='/'?<><Home/>
-        <button className="btn page-experience" onClick={()=>view(false)}><Orbit size={17}/>3D view</button>
-      </>:<Pages path={path}/>}
+      {immersive?<SpatialHome bookmark={bookmark} selector={selector} music={sound.button} reel={reel} openReel={openReel}/>:
+        home?<Home reel={reel} openReel={openReel}/>:<Pages path={path}/>}
     </main>
+    {home&&reel&&<Reel close={()=>showReel(false)}/>}
     </References>
   </AppContext.Provider>
 }

@@ -6,9 +6,13 @@ A React, TypeScript and Three.js portfolio with seven case studies, ten interact
 
 ## Exploring the homepage
 
-Scroll, use the arrow keys, or drag on the sky to move between Intro, About, Work and Contact. The navigation and the progress line jump to specific scenes. Enter a project to see its full case study. Back returns you to that project group. The list icon opens page view and **3D view** returns to the particle experience.
+Scroll, use the arrow keys, or drag on the sky to move between Intro, About, Work and Contact. The navigation and the progress line jump to specific scenes. Use Tab to focus a chapter or project number, then Left and Right to switch within that group. Up and Down move through the full sequence. Escape finishes a scene change immediately. Enter a project to see its full case study. Back returns you to that project group. Use **3D** and **Classic** beside the DR mark to change views from any page. The site remembers your choice on this browser. Switching back to 3D on the homepage restores the last scene, including across a change in screen size.
 
-The portfolio starts silent. The speaker enables the original score, which pauses while the reel is open. The motion button follows the system preference until the visitor chooses an override. WebGL2 draws the particles and orbiting DR mark. Browsers without it use Canvas 2D and the vector mark. Both modes follow the same scroll position.
+Open **Search** from either header or press **Ctrl+K** or **⌘K**. Type a page, project, or experiment name, then use ↑ and ↓ to choose a result. Enter opens the result and Escape closes search.
+
+Press **End** to see the final scene. In 3D the particles form a ringed planet. The Classic homepage, Work and About share the interactive sunset in `src/scene/sunset.ts`. The contact actions and footer navigation live in `src/ui.tsx`. The clock shows Greater Noida time and updates once a minute while the page is visible.
+
+The homepage requests quiet playback of the original score when the opening reveals. If the browser waits for a gesture, select **Enable sound** or interact with the page. The music control remembers a mute choice. Background music pauses when the tab is hidden, when you leave the homepage or while the reel is open. The motion button follows the system preference until the visitor chooses an override. WebGL2 draws the particles and orbiting DR mark. Browsers without it use Canvas 2D and the vector mark. Both modes follow the same scroll position.
 
 - Edit the profile and project order in `src/content.ts` and the About copy in `src/SpatialHome.tsx`.
 - Adjust wheel, drag and keyboard navigation in `src/scene/flight.ts`. Each About scene has its own shape. Work shows project pairs on wide screens and one project at a time in portrait.
@@ -54,9 +58,9 @@ Rebuild after editing for the launcher and standalone editions. The server index
 - Edit `src/scene/opening.ts` to change `LOADING_MS` (2,000) and `REVEAL_MS` (1,500). They share a clock, so a late animation frame cannot extend the intended duration. The intro runs on a new homepage visit or reload. It accepts **Skip** and **Escape** and respects the visitor’s motion preference.
 - Edit `src/scene/renderer.ts`, `form.vert`, and `form.frag` for the WebGL artwork. The fourth shape projects a rotating Clifford torus from four dimensions. Each shape has a local fallback under `public/forms`.
 - Edit `scripts/lettering.mjs` and `scripts/weights.mjs` to change the variable font used for Devraj’s name. Run `npm run font` afterwards. Rana Display is a purpose-built wordmark font. General text uses local Inter and IBM Plex Mono.
-- The footer year is fixed at 2027 in `src/ui.tsx`. The opening label lives in `src/Intro.tsx` and the social preview is `public/share.jpg`.
+- The footer year is fixed at 2027 in `src/ui.tsx`. The opening label lives in `src/Intro.tsx` and the social preview is `public/devraj-rana.jpg`.
 - Replace the project previews under `public/work` with WebP images using the existing filenames. Default dimensions are 1503 × 680 on desktop and 384 × 863 on phones. For other dimensions set the project’s `sizes` values in `src/content.ts`.
-- The navigation sequence in `src/PageTransition.tsx` takes 1.35 seconds. It uses a 500 ms cover, 210 ms hold and 640 ms reveal. The full motion preference also enables the 1.04 second Lab wipe.
+- The navigation sequence in `src/PageTransition.tsx` takes 700 ms with a 280 ms cover, 65 ms hold and 355 ms reveal. Press Escape to finish it early. The Lab wipe takes 580 ms. Reduced motion skips both.
 
 ## Where the motion appears
 
@@ -93,7 +97,9 @@ For daily edits, run `npm run dev -- --port 5180` and preview the changes locall
 
 The public origin defaults to `profile.site` in `src/content.ts`. Override it with `SITE_URL` for another production host. Titles, descriptions and short animation labels live in `src/routes.ts`. Both the HTML build and internal navigation use `src/metadata.ts` for canonical URLs, sharing cards and linked structured data. The About page describes Devraj Rana, and project pages point to their corresponding live products.
 
-Each build regenerates `robots.txt`, `sitemap.xml` and a Markdown index at `llms.txt`. The index is an optional reading aid. It does not control ranking or crawler access. The branded 404 is excluded from the sitemap and marked `noindex`. To monitor branded searches, open Google Search Console for `devrajrana.dev` and filter the performance report by the exact query “Devraj Rana”.
+The generated homepage includes its navigation and role in HTML. Links to the main sections open the animated scenes in place, and opening them in a new tab goes directly to the corresponding page. The shared portfolio card uses `public/devraj-rana.jpg` at 1200 × 630. Keep the dimensions in `src/metadata.ts` synchronized if you change that image.
+
+Each build regenerates `robots.txt`, `sitemap.xml` with the project screenshots, and a Markdown index at `llms.txt`. The index is an optional reading aid. It does not control ranking or crawler access. The branded 404 is excluded from the sitemap and marked `noindex`. To monitor branded searches, open Google Search Console for `devrajrana.dev` and filter the performance report by the exact query “Devraj Rana”.
 
 The bundled local server supports Brotli and gzip negotiation, conditional requests, immutable caching for hashed assets, request timeouts and optional structured response logs. Set `DR_LOG=1` for local testing to print timings and the rolling p95 for the last 200 static responses. Public hosting controls its own delivery and monitoring.
 

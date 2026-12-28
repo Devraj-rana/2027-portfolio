@@ -46,7 +46,7 @@ html[data-intro=load] .signature .letter-ink{animation-play-state:paused}
 @keyframes ink-letter{0%{font-weight:120}56%{font-weight:824}100%{font-weight:500}}
 [data-theme=light] .hero[data-form="2"]{--shine:#6445d6}
 [data-theme=light] .hero[data-form="3"]{--shine:#008f80}
-.hero-sub{font-weight:415;line-height:1.46;letter-spacing:-.026em;font-size:clamp(17px,min(1.4vw,2.48svh),24px);color:#a8a9b0;margin-left:3px}
+.hero-sub{max-width:42ch;text-wrap:pretty;font-weight:415;line-height:1.46;letter-spacing:-.026em;font-size:clamp(17px,min(1.4vw,2.48svh),24px);color:#a8a9b0;margin-left:3px}
 .hero-sub strong{font-weight:510;color:#f0f0f2}
 .intro-actions,.form-selector,.form-name,.form-count,.form-controls,.scroll-hint,.scroll-hint>span,.drag-hint{display:flex;align-items:center}
 .intro-actions{gap:27px;margin:clamp(25px,4.2svh,42px) 0 0 2px}
@@ -112,7 +112,7 @@ html[data-intro=load] .signature .letter-ink{animation-play-state:paused}
   .hero-title{font-size:clamp(87px,20.5vw,122px);margin-block:21px 20px;line-height:.89}
   .intro{transform:translateY(calc(var(--progress)*5vh));width:100%;pointer-events:none}
   .intro>*{max-width:max-content}
-  .hero-sub{font-size:clamp(15px,3.9vw,20px);margin-left:0;line-height:1.47}
+  .intro .hero-sub{max-width:min(100%,43ch);font-size:clamp(15px,3.9vw,20px);margin-left:0;line-height:1.47}
   .status{font-size:10px;margin-left:2px}
   .intro-actions{gap:21px;margin:21px 0 0}
   .watch{font-size:13px;gap:9px}

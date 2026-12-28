@@ -39,7 +39,7 @@ function particles(canvas:HTMLCanvasElement,camera:Camera){
   const cols=reducedBudget?211:337,rows=reducedBudget?114:167
   const buffers=[attr(0,4,seeds(count)),attr(1,2,lettering(count,camera.compact)),attr(2,2,lettering(count,false,true))]
   const key=(name:string)=>gl.getUniformLocation(program,name)
-  const u=Object.fromEntries(['layer','src','dst','cols','rows','aspect','dpr','clock','progress','blend','fly','compact','opening','light','aim','wakes[0]','impact'].map(n=>[n,key(n)]))
+  const u=Object.fromEntries(['layer','src','dst','cols','rows','aspect','viewHeight','dpr','clock','progress','blend','fly','compact','opening','light','aim','wakes[0]','impact'].map(n=>[n,key(n)]))
   gl.enable(gl.BLEND)
   gl.disable(gl.DEPTH_TEST)
   gl.uniform1i(u.cols,cols)
@@ -63,6 +63,7 @@ function particles(canvas:HTMLCanvasElement,camera:Camera){
       counts[3]=Math.min(count,Math.round(97000*density))
       gl.uniform1f(u.dpr,dpr*clamp(Math.min(h/800,w/870),.82,1.48))
       gl.uniform1f(u.aspect,w/h)
+      gl.uniform1f(u.viewHeight,h)
     },
     draw(t:number,entrance:number,x:number,y:number,trail:Float32Array,shock:Float32Array,day:boolean){
       const f=camera.frame

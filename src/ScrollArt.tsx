@@ -1,10 +1,11 @@
 import {useEffect,useRef} from 'react'
 import {ArrowUp} from 'lucide-react'
-import {clamp,drawPour,drawSunset} from './lab/draw'
-import {useApp} from './ui'
+import {clamp,drawPour} from './lab/draw'
+import {sunsetOrbit} from './scene/sunset'
+import {useApp} from './appContext'
 import './styles/scroll-art.css'
 
-/** Paint only while the visitor scrolls or while a wave is settling. */
+/** The progress gauge sleeps between scrolls. The sunset runs only in view. */
 export function ScrollArt({gauge=false}:{gauge?:boolean}){
   const canvas=useRef<HTMLCanvasElement>(null)
   const {path,reduced,scrollTo}=useApp()
@@ -14,16 +15,33 @@ export function ScrollArt({gauge=false}:{gauge?:boolean}){
     if(!ctx)return
     const host=surface.parentElement!
     let active=gauge,frame=0,last=0,level=0,impulse=0,animating=false
+    let orbit:ReturnType<typeof sunsetOrbit>|undefined
+    let px=0,py=0,x=0,y=0,time=0
+    const follow=(e:PointerEvent)=>{
+      if(e.pointerType!=='mouse')return
+      const box=host.getBoundingClientRect()
+      px=(e.clientX-box.left)/box.width*2-1
+      py=(e.clientY-box.top)/box.height*2-1
+    }
+    const center=()=>{px=0;py=0}
     const draw=(now:number)=>{
       frame=0
       if(!active||document.hidden)return
       const h=window.innerHeight
       const rect=surface.getBoundingClientRect()
       const width=surface.width,height=surface.height
-      if(!width||!height)return
+      if(!width||!height||width<2||height<4)return
       if(!gauge){
-        const t=reduced?.61:.26+clamp((h-rect.top)/Math.min(rect.height,h))*.51
-        drawSunset(ctx,width,height,t,t*28)
+        if(!reduced&&now-last<38){queue();return}
+        const t=reduced?1:clamp((h-rect.top)/Math.min(rect.height,h))
+        if(!reduced){
+          time+=Math.min(.08,(now-last)*.001)
+          x+=(px-x)*.12;y+=(py-y)*.12
+          last=now
+          queue()
+        }
+        orbit??=sunsetOrbit(ctx,width,height)
+        orbit(t,time,x,y)
         return
       }
       const max=document.documentElement.scrollHeight-h
@@ -42,21 +60,29 @@ export function ScrollArt({gauge=false}:{gauge?:boolean}){
     }
     const queue=()=>{if(!frame&&active&&!document.hidden)frame=requestAnimationFrame(draw)}
     const observer=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;queue()})
-    if(!gauge)observer.observe(surface)
+    if(!gauge){
+      observer.observe(surface)
+      if(!reduced){
+        host.addEventListener('pointermove',follow)
+        host.addEventListener('pointerleave',center)
+      }
+    }
     const size=new ResizeObserver(()=>{
       const r=surface.getBoundingClientRect()
       const dpr=gauge?2:Math.min(1.25,devicePixelRatio,980/r.width)
       const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr)
-      if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
+      if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h;orbit=undefined}
       queue()
     })
     size.observe(surface)
     if(gauge)size.observe(document.body)
     document.addEventListener('visibilitychange',queue)
-    window.addEventListener('scroll',queue,{passive:true})
+    if(gauge)window.addEventListener('scroll',queue,{passive:true})
     queue()
     return ()=>{
       observer.disconnect();size.disconnect()
+      host.removeEventListener('pointermove',follow)
+      host.removeEventListener('pointerleave',center)
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange',queue)
       window.removeEventListener('scroll',queue)

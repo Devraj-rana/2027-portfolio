@@ -14,7 +14,7 @@ const skills=[
 ]
 
 export function Toolbox(){
-  const tools=['TypeScript','React','Next.js','Three.js','Node.js','Express','MongoDB','Supabase','GLSL','WebGL']
+  const tools=profile.skills
   return <div className="toolbox" data-scene="tools" aria-label="Tools I use">
     <div>{[0,1,2].map(i=><div key={i} aria-hidden={i>0}>{tools.map(t=>
       <span key={t}>{t}<Asterisk/></span>)}</div>)}</div>
@@ -27,9 +27,9 @@ export function About(){
     <section className="about-hero inner-page wrap">
       <div className="about-lead">
         <div className="eyebrow"><span className="status-dot"/>{profile.role}</div>
-        <h1 className="page-title"><Decode text="About me"/><span className="accent">.</span></h1>
+        <h1 className="page-title"><Decode text={profile.name}/><span className="accent">.</span></h1>
         <p>{profile.bio}</p>
-        <p>I’m pursuing a Master of Computer Applications at GL Bajaj Institute of Technology and Management after my BCA at COER University. Between projects, I experiment with light and motion in the browser.</p>
+        <p>I’m pursuing a Master of Computer Applications at {profile.education.masters} after my BCA at {profile.education.bachelors}. Between projects, I experiment with light and motion in the browser.</p>
         <div className="about-links"><ActionLink href="/contact">Let’s talk</ActionLink>
           <a href={profile.socials[0][1]} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={16}/></a></div>
       </div>
@@ -48,6 +48,28 @@ export function About(){
             </div>
           </div>
         </div>)}</div>
+    </section>
+    <section className="about-answers wrap" aria-labelledby="answers-title">
+      <div className="answers-lead">
+        <div className="eyebrow"><span className="status-dot"/>About my work</div>
+        <h2 id="answers-title">Quick answers<span className="accent">.</span></h2>
+      </div>
+      <div className="answers-list">
+        <article id="projects">
+          <h3>What apps have you built?</h3>
+          <p>I built <Link href="/work/bhookha">Bhookha</Link> for local food delivery in Roorkee and <Link href="/work/pakhi-nest">Pakhi Nest Lunch</Link> for a hostel kitchen. Residents confirm lunch in one tap, so the cook knows how many meals to prepare.</p>
+          <p>At <Link href="/work/chill-yard">Chill Yard</Link>, café guests scan a QR code to order from their table. I built <Link href="/work/social-insight">Social Insight</Link> so creators can track their Instagram audience growth.</p>
+        </article>
+        <article id="process">
+          <h3>How does the 3D portfolio work?</h3>
+          <p>I sample points from the letters in my name and the DR monogram. A WebGL shader moves the points between shapes. Your scroll position controls the transition, so you can reverse it halfway through.</p>
+          <p>In the <Link href="/lab">Motion Lab</Link>, you can try smaller experiments such as <Link href="/lab/glass-shatter">glass shattering</Link> and <Link href="/lab/pond-ripple">pond ripples</Link>.</p>
+        </article>
+        <article id="enquiries">
+          <h3>How can I reach you about a project?</h3>
+          <p>Email <a href={'mailto:'+profile.email}>{profile.email}</a> or <Link href="/contact">send a project brief</Link>. Tell me who will use the site, what they need to do and when you’d like to launch.</p>
+        </article>
+      </div>
     </section>
     <Footer/>
   </>

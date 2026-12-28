@@ -4,6 +4,14 @@ import {getRoute,notFound,type Route} from './routes.ts'
 type HeadTag={tag:'meta'|'link'|'script',attrs:Record<string,string>,text?:string}
 type Entity=Record<string,unknown>
 const id=(value:string)=>({'@id':value})
+const profileURL='/about'
+function previewFor(route:Route,origin:string){
+  const project=projects.find(p=>route.path==='/work/'+p.slug)
+  const [width,height]=project?(project.sizes?.desktop??[1503,680]):[1200,630]
+  const url=origin+(project?'/work/'+project.slug+'.webp':'/devraj-rana.jpg')
+  const alt=project?project.name+' desktop interface for '+project.domain.toLowerCase():profile.name+' in particles above a blue wave on his interactive developer portfolio'
+  return {url,width,height,alt,type:project?'image/webp':'image/jpeg'}
+}
 
 function collection(url:string,items:readonly {slug:string,name:string}[]){
   return {
@@ -24,20 +32,36 @@ function schema(route:Route,origin:string){
   const siteId=home+'#website'
   const person={
     '@type':'Person','@id':personId,name:profile.name,url:home,
-    jobTitle:profile.role,description:profile.headline,email:profile.email,
-    homeLocation:{'@type':'Place',name:profile.location},
-    knowsAbout:['Full-stack web development','React','TypeScript','Node.js','Three.js','WebGL'],
+    jobTitle:profile.role,email:profile.email,
+    description:profile.headline,
+    mainEntityOfPage:id(origin+profileURL+'#page'),
+    homeLocation:{'@type':'City',name:'Greater Noida',containedInPlace:{'@type':'Country',name:'India'}},
+    alumniOf:{'@type':'CollegeOrUniversity',name:profile.education.bachelors},
+    knowsAbout:['Full-stack web development',...profile.skills],
     sameAs:profile.socials.map(([,href])=>href),
   }
   const site={
     '@type':'WebSite','@id':siteId,url:home,name:profile.name,
-    alternateName:'devrajrana.dev',inLanguage:'en',publisher:id(personId),
+    alternateName:'devrajrana.dev',inLanguage:'en',publisher:id(personId),about:id(personId),
   }
   const page:Entity={
     '@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',
     isPartOf:id(siteId),author:id(personId),
   }
-  const graph:Entity[]=[person,site,page]
+  const preview=previewFor(route,origin)
+  const image={
+    '@type':'ImageObject','@id':url+'#preview',url:preview.url,contentUrl:preview.url,
+    caption:preview.alt,width:preview.width,height:preview.height,
+  }
+  page.image=id(url+'#preview')
+  if(path==='/'||path.startsWith('/work/'))page.primaryImageOfPage=id(url+'#preview')
+  const graph:Entity[]=[person,site,page,image]
+  if(path==='/'){
+    page.about=id(personId)
+    page.hasPart=['/about','/work','/lab','/contact'].map(p=>id(origin+p+'#page'))
+    page.mentions=projects.map(p=>({'@type':'CreativeWork','@id':origin+'/work/'+p.slug+'#work',
+      name:p.name,url:p.url,creator:id(personId),mainEntityOfPage:id(origin+'/work/'+p.slug+'#page')}))
+  }
   if(path!=='/'){
     const crumbs=[getRoute('/')]
     if(path.split('/').length===3)crumbs.push(getRoute('/'+path.split('/')[1]))
@@ -52,7 +76,11 @@ function schema(route:Route,origin:string){
     graph.push(list)
   }
   if(path==='/'||path==='/about'||path==='/contact'){
-    if(path==='/about')page['@type']='ProfilePage'
+    if(path===profileURL){
+      page['@type']='ProfilePage'
+      page.about=id(personId)
+      page.relatedLink=projects.map(p=>origin+'/work/'+p.slug)
+    }
     if(path==='/contact')page['@type']='ContactPage'
     page.mainEntity=id(personId)
   }else if(path==='/work'||path==='/lab'){
@@ -67,6 +95,9 @@ function schema(route:Route,origin:string){
     }
     if(project){
       work.genre=project.domain
+      work.abstract=project.approach
+      work.author=id(personId)
+      work.publisher=id(personId)
       work.image=[origin+'/work/'+project.slug+'.webp',origin+'/work/'+project.slug+'-phone.webp']
     }
     page.mainEntity=id(url+'#work')
@@ -85,17 +116,21 @@ export function pageTags(route:Route,origin:string):HeadTag[]{
   if(missing)return tags
 
   const url=origin+route.path
-  const project=projects.find(p=>route.path==='/work/'+p.slug)
-  const preview=project?origin+'/work/'+project.slug+'.webp':origin+'/share.jpg'
-  const [width,height]=project?(project.sizes?.desktop??[1503,680]):[1200,630]
-  const alt=project?project.name+' desktop interface for '+project.domain.toLowerCase():profile.name+' and a chrome sculpture'
+  const {url:preview,width,height,alt,type}=previewFor(route,origin)
+  tags.push({tag:'link',attrs:{rel:'author',href:origin+profileURL}})
   tags.push({tag:'link',attrs:{rel:'canonical',href:url}})
   og('type',route.path==='/about'?'profile':'website')
   og('site_name',profile.name)
+  og('locale','en_IN')
+  if(route.path===profileURL){
+    tags.push({tag:'meta',attrs:{property:'profile:first_name',content:'Devraj'}})
+    tags.push({tag:'meta',attrs:{property:'profile:last_name',content:'Rana'}})
+  }
   og('url',url)
   og('title',route.title)
   og('description',route.description)
   og('image',preview)
+  og('image:type',type)
   og('image:width',String(width))
   og('image:height',String(height))
   og('image:alt',alt)

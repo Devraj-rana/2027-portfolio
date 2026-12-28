@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 import {ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, GalleryHorizontal, ChevronRight, Columns2, LayoutGrid, List, ScanEye, Maximize2, Monitor, Smartphone, Search, SearchX, X} from 'lucide-react'
-import {projects, pad, shot, type Project} from './content'
+import {profile, projects, pad, shot, type Project} from './content'
 import {ActionLink, Footer, Link, Magnetic, useApp, varStyle} from './ui'
 import {Surface} from './lab/Surface'
 import {OpenSaved,Pin} from './References'
@@ -269,6 +269,7 @@ export function CaseStudy({project:p}:{project:Project}){
         </div>
         <div className="case-description">
           <p>{p.description}</p>
+          <div className="case-credit">Built by <Link href="/about" rel="author">{profile.name} <ArrowUpRight size={14}/></Link></div>
           <div className="case-actions">
             <a href={p.url} target="_blank" rel="noopener noreferrer" className="btn fill">Visit live site <ArrowUpRight size={18}/></a>
             <Pin project={p} caption/>

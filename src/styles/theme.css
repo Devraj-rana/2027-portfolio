@@ -18,7 +18,7 @@ html[data-theme=light]{
   color-scheme:light;--paper:#141518;--ink:#f7f6f2;--dim:#54565d;--line:#19203030;--accent:#df420b;
   background:var(--ink);color:var(--paper)
 }
-[data-theme=light] .header.raised:after{background:#f4f2ebe0;border-color:#1112}
+[data-theme=light] .header.raised:after{background:#f4f2ebfa;border-color:#1112}
 [data-theme=light] :is(.nav-item,.mono,.eyebrow,.hero-sub,.work-tools .switcher button,.lab-caption p,.experiments a,.experiments .mono,.cap-detail p,.cap-detail .mono,.topic-row label,.capability button,.case-description p,.case-problem p,.decision p:not(.mono)){color:var(--dim)}
 [data-theme=light] :is(.nav-item[aria-current],.nav-item:hover,.hero-title,.hero-sub strong,.form-name,.status,.foot-home .monogram,.socials a,.about-links>a,.capability button:hover,.toolbox span,.experiments a[aria-current],.experiments a:hover,.capability.expanded h3 button,.motion-button:hover,.to-top:hover){color:var(--paper)}
 [data-theme=light] :is(.round,.header-contact,.btn,.play-icon,.switcher,.circle-copy,.scroll-hint>span,.topic-row label){border-color:#181a2245}

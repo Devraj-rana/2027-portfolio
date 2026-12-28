@@ -1,5 +1,7 @@
 # Portfolio artwork
 
+The 1200 × 630 share image in `public/devraj-rana.jpg` is a screenshot of the 3D homepage. The WebGL scene uses points sampled from the local font and the DR vector. The background music reuses the original portfolio reel score.
+
 ## Original visual assets
 
 The hero uses original procedural parametric surfaces, 4D projection and GLSL lighting. The WebP versions in `public/forms/0.webp` through `public/forms/3.webp` are rendered fallbacks. The DR monogram, Rana Display outlines, intro light trails, radial fracture, sunsets and liquid waves are generated from the project’s own code.

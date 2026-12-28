@@ -3,7 +3,7 @@ import {getRoute} from './routes'
 import {useMountLayout, varStyle} from './ui'
 
 // Keep the sheet, letter stagger and fallback timers on the same timeline.
-const coverMs=500, holdMs=210, releaseMs=640, fallbackMs=230
+const coverMs=280, holdMs=65, releaseMs=355, fallbackMs=160
 type Journey = {id:number, label:string, back:boolean, change:()=>void}
 
 // The animation runs outside the route tree. There is no screenshot of the
@@ -56,6 +56,11 @@ export function usePageTransition(reduced:boolean){
       timer=window.setTimeout(finish,holdMs+releaseMs+fallbackMs)
     }
     const visibility=()=>{if(document.hidden)finish()}
+    const skip=(event:KeyboardEvent)=>{
+      if(event.key!=='Escape'||event.defaultPrevented)return
+      event.preventDefault()
+      finish()
+    }
     if(reduced){timer=window.setTimeout(finish,0)}
     else{
       animation=sheet.animate([{transform:offset(103)},{transform:offset(0)}],{
@@ -65,9 +70,11 @@ export function usePageTransition(reduced:boolean){
       timer=window.setTimeout(midway,coverMs+fallbackMs)
     }
     document.addEventListener('visibilitychange',visibility)
+    document.addEventListener('keydown',skip)
     return ()=>{
       window.clearTimeout(timer)
       document.removeEventListener('visibilitychange',visibility)
+      document.removeEventListener('keydown',skip)
       animation?.cancel()
     }
   },[journey,reduced])

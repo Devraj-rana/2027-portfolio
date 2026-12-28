@@ -1,15 +1,14 @@
-import {createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type AnchorHTMLAttributes, type ReactNode, type MouseEvent} from 'react'
+import {useEffect, useRef, useState, type CSSProperties, type AnchorHTMLAttributes, type ReactNode, type MouseEvent} from 'react'
 import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, MoveRight, Moon, Pause, Play, Sun, X } from 'lucide-react'
 import {profile} from './content'
 import {destination} from './runtime'
 import {ScrollArt} from './ScrollArt'
+import {LocalTime} from './LocalTime'
+import {Finder} from './Finder'
+import './styles/footer.css'
 
-export const AppContext = createContext({
-  path:'/', reduced:false, motion:()=>{}, navigate:(_path:string,_replace=false)=>{},
-  scrollTo:(_el: string | number)=>{},
-})
-export const useApp = () => useContext(AppContext)
-export const useMountLayout = typeof window==='undefined' ? useEffect : useLayoutEffect
+import {useApp,useMountLayout} from './appContext'
+export {useApp,useMountLayout} from './appContext'
 export const varStyle = (obj: Record<string,string|number>) => obj as CSSProperties
 
 export function Link({href='/',onClick,children,...props}:AnchorHTMLAttributes<HTMLAnchorElement>) {
@@ -78,7 +77,7 @@ export function Theme(){
   </button>
 }
 
-export function Header(){
+export function Header({selector,music}:{selector:ReactNode;music:ReactNode}){
   const {path}=useApp()
   const [open,setOpen]=useState(false)
   const modal=useRef<HTMLDialogElement>(null)
@@ -102,20 +101,25 @@ export function Header(){
   return <>
     <a href="#main" className="skip">Skip to content</a>
     <header className="header" ref={header}>
-      <Link className="brand" href="/" aria-label={profile.name+' home'}><Mark/></Link>
+      <div className="portfolio-brand">
+        <Link className="brand" href="/" aria-label={profile.name+' home'}><Mark/></Link>
+        {selector}
+      </div>
       <nav className="nav" aria-label="Main">
         {menu.map(([label,to])=><Link key={label} href={to} aria-current={active(to)?'page':undefined} className="nav-item" aria-label={label}>
           <span className="nav-dot"/><span className="roll-clip"><span className="roll" data-label={label}>{label}</span></span>
         </Link>)}
       </nav>
       <div className="header-actions">
+        <Finder/>
+        {music}
         <Theme/>
         <Magnetic><Link className="btn header-contact" href="/contact" aria-current={path==='/contact'?'page':undefined}>Let’s talk <ArrowUpRight size={17}/></Link></Magnetic>
         <button className="menu-toggle round" aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu" onClick={()=>setOpen(true)}><span/><span/></button>
       </div>
     </header>
     <dialog ref={modal} id="mobile-menu" className="mobile-menu" aria-label="Navigation" onClose={()=>setOpen(false)} data-lenis-prevent="">
-      <div className="mobile-menu-top"><Mark/><button className="round" onClick={()=>setOpen(false)} aria-label="Close menu"><X size={22}/></button></div>
+      <div className="mobile-menu-top"><Mark/>{music}<button className="round" onClick={()=>setOpen(false)} aria-label="Close menu"><X size={22}/></button></div>
       <nav>{[...menu,['Contact','/contact']].map(([label,to],i)=><Link key={label} onClick={()=>setOpen(false)} href={to}
         className={active(to)?'current':''} style={varStyle({'--i':i})}>{label}<ArrowUpRight/></Link>)}</nav>
       <div className="mobile-bottom"><Email/><MotionButton/><Socials/></div>
@@ -142,7 +146,7 @@ export function Email(){
   }
   return <div className="email">
     <a href={'mailto:'+profile.email}>{profile.email}</a>
-    <button className="circle-copy" aria-label="Copy email address" title="Copy email address" onClick={copy}>{copied?<Check size={16}/>:<Copy size={15}/>}</button>
+    <button className="circle-copy" aria-label={copied?'Email copied':'Copy email address'} title={copied?'Copied':'Copy email address'} onClick={copy}>{copied?<Check size={16}/>:<Copy size={15}/>}</button>
     <span aria-live="polite" className="copy-status">{copied?'Copied':manual?'Select the address to copy it':''}</span>
   </div>
 }
@@ -155,19 +159,46 @@ export function Socials(){
   </nav>
 }
 
+export function Invitation(){
+  return <div className="invitation">
+    <div className="eyebrow"><span className="status-dot"/>{profile.availability}</div>
+    <h2>Let’s talk<span>.</span></h2>
+    <div className="invite-actions">
+      <Magnetic amount={.13}>
+        <Link className="btn start-project" href="/contact">
+          <span>Start a project</span><ArrowUpRight size={19} aria-hidden="true"/>
+        </Link>
+      </Magnetic>
+      <Email/>
+    </div>
+  </div>
+}
+
 export function Footer({compact=false}:{compact?:boolean}){
-  const {scrollTo}=useApp()
+  const {scrollTo,path}=useApp()
+  const top=()=>{
+    document.getElementById('main')?.focus({preventScroll:true})
+    scrollTo(0)
+  }
   return <footer data-scene={compact?undefined:'footer'} className={'footer wrap'+(compact?' compact':'')}>
-    {!compact&&<ScrollArt/>}
-    {!compact&&<div className="footer-main">
-      <div className="eyebrow"><span className="status-dot"/>Get in touch</div>
-      <Link href="/contact" className="footer-talk">Let’s talk<span className="accent">.</span><ArrowUpRight aria-hidden="true" strokeWidth={1.45}/></Link>
-      <div className="footer-links"><Email/><Socials/></div>
+    {!compact&&<div className="footer-vista">
+      <ScrollArt/>
+      <div className="footer-main"><Invitation/></div>
     </div>}
+    <div className="footer-connect">
+      <LocalTime/>
+      <Socials/>
+    </div>
     <div className="footer-meta">
       <Link className="foot-home" href="/"><Mark/> <span>© 2027 {profile.name}</span></Link>
-      <MotionButton/>
-      <button onClick={()=>scrollTo(0)} className="to-top mono">Back to top <ArrowUp size={14}/></button>
+      <nav className="foot-nav" aria-label="Footer">
+        {menu.slice(1).map(([label,to])=><Link key={to} href={to} aria-current={path===to?'page':undefined}>{label}</Link>)}
+        <Link href="/contact" aria-current={path==='/contact'?'page':undefined}>Contact</Link>
+      </nav>
+      <div className="foot-actions">
+        <MotionButton/>
+        <button onClick={top} className="to-top mono">Back to top <span><ArrowUp size={15}/></span></button>
+      </div>
     </div>
   </footer>
 }

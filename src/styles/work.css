@@ -114,6 +114,10 @@
 .case-intro h1{font-size:clamp(62px,8.3vw,160px);margin:24px 0 0 -.04em;font-weight:510;line-height:.96;letter-spacing:-.079em;text-wrap:balance}
 .case-description p,.case-problem p,.decision p:not(.mono){color:#b7b8bf;font-size:clamp(17px,1.43vw,24px);line-height:1.5;letter-spacing:-.025em}
 .case-description .btn{margin-top:22px}
+.case-credit{color:var(--dim);margin-top:15px;font-size:clamp(14px,1.06vw,20px)}
+.case-credit a{display:inline-flex;align-items:center;gap:4px}
+.case-credit svg{color:var(--accent);transition:transform .36s var(--ease)}
+.case-credit a:hover svg{transform:translate(2px,-2px)}
 .case>.project-media,.open-screen .project-media{border-radius:18px;aspect-ratio:1.95}
 .case>.project-media .desktop-frame{width:75%;transform:rotate(-2deg)}
 .case>.media-phone .phone-frame{width:19.6%}

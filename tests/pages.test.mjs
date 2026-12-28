@@ -31,6 +31,13 @@ test('Every deep link returns its own complete HTML document',async()=>{
     assert.ok(html.includes('<title>'+route.title+'</title>'),route.path)
     assert.equal((html.match(/<h1\b/g)||[]).length,1)
     assert.ok(html.includes('2027'))
+    assert.ok(html.includes('aria-label="Search portfolio"'),route.path)
+    assert.ok(html.includes(route.path==='/'?'aria-label="Contact Devraj"':'aria-label="Footer"'),route.path)
+    assert.ok(html.includes('aria-label="Social links"'),route.path)
+    if(['/','/about','/work'].includes(route.path)){
+      assert.match(html,/<a[^>]+href="\/contact"[^>]*><span>Start a project<\/span>/)
+      assert.ok(html.includes('mailto:contact@devrajrana.dev'))
+    }
     assert.ok(html.includes('<meta property="og:image"'))
     assert.ok(!html.includes('<!--page-'))
     assert.ok(!html.includes('2026 Devraj'))

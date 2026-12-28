@@ -45,7 +45,7 @@ test('Every public page has one canonical URL, an indexable server-rendered head
     const title=text(body.match(/<h1\b.*?<\/h1>/s)[0])
     assert.ok(title.length>1)
     assert.doesNotMatch(title,/0123456789|WorkWork|About meAbout me/)
-    if(route.path==='/')assert.equal(title,'Devraj Rana.')
+    if(route.path==='/')assert.equal(title,profile.name)
   }
   assert.equal(descriptions.size,routes.length)
 })
@@ -93,4 +93,74 @@ test('The crawler files cover the full site and exclude the error page',async()=
   const missing=await read('404.html')
   assert.match(missing,/name="robots" content="noindex"/)
   assert.doesNotMatch(missing,/rel="canonical"|application\/ld\+json/)
+})
+
+test('Initial HTML explains Devraj’s work and offers real links without running the animation',async()=>{
+  const home=await html('/')
+  const nav=home.match(/<nav class="space-nav"[^>]*>(.*?)<\/nav>/s)[1]
+  assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['/','/about','/work','/contact'])
+  assert.ok(text(home).includes(profile.location))
+  assert.ok(text(home).includes(profile.role))
+  assert.ok(text(home).includes(profile.intro))
+  assert.ok(home.includes('role="group" aria-label="About chapters"'))
+  assert.ok(home.includes('aria-label="01–02 Bhookha and Pakhi Nest Lunch"'))
+  assert.match(home,/<button\b(?=[^>]*aria-pressed="true")(?=[^>]*aria-label="3D portfolio")[^>]*>/)
+  assert.ok(home.includes('aria-label="Classic portfolio"'))
+  const about=await html('/about')
+  assert.ok(text(about).includes('How does the 3D portfolio work?'))
+  assert.ok(text(about).includes(profile.education.bachelors))
+  assert.ok(text(about).includes('What apps have you built?'))
+  for(const slug of ['chill-yard','social-insight'])assert.ok(about.includes('href="/work/'+slug+'"'))
+  const graph=graphOf(home)
+  const person=graph.find(n=>n['@type']==='Person')
+  const page=graph.find(n=>n['@id']===site+'/#page')
+  assert.equal(page.mainEntity['@id'],person['@id'])
+  assert.equal(person.mainEntityOfPage['@id'],site+'/about#page')
+  assert.equal(person.alumniOf.name,profile.education.bachelors)
+  assert.equal(page.mentions.length,projects.length)
+  for(const p of projects){
+    const study=await html('/work/'+p.slug)
+    const work=graphOf(study).find(n=>n['@type']==='CreativeWork')
+    assert.equal(work.creator['@id'],person['@id'])
+    assert.equal(work.abstract,p.approach)
+    assert.ok(text(study).includes('Built by '+profile.name))
+    assert.ok(page.mentions.some(item=>item['@id']===work['@id']&&item.url===p.url))
+  }
+})
+
+test('Sharing previews match their files and both screen sizes appear in the image sitemap',async()=>{
+  const sitemap=await read('sitemap.xml')
+  const urls=Array.from(sitemap.matchAll(/<image:loc>(.*?)<\/image:loc>/g),m=>m[1])
+  assert.equal(new Set(urls).size,projects.length*2)
+  for(const p of projects){
+    for(const suffix of ['.webp','-phone.webp'])assert.ok(urls.includes(site+'/work/'+p.slug+suffix))
+  }
+  for(const route of routes){
+    const tags=pageTags(route,site)
+    const meta=name=>tags.find(t=>t.attrs.property===name||t.attrs.name===name)?.attrs.content
+    const url=meta('og:image')
+    assert.equal(url,meta('twitter:image'))
+    const data=await readFile('dist'+new URL(url).pathname)
+    const image=graphOf(await html(route.path)).find(n=>n['@type']==='ImageObject')
+    assert.equal(image.url,url)
+    assert.equal(image.caption,meta('og:image:alt'))
+    assert.ok(data.length>1024)
+    let width,height
+    if(meta('og:image:type')==='image/webp'){
+      assert.equal(data.toString('ascii',12,16),'VP8 ')
+      width=data.readUInt16LE(26)&0x3fff
+      height=data.readUInt16LE(28)&0x3fff
+    }else{
+      assert.equal(data.readUInt16BE(),0xffd8)
+      for(let i=2;i<data.length-10&&data[i]===255;i+=2+data.readUInt16BE(i+2)){
+        if([192,193,194].includes(data[i+1])){
+          height=data.readUInt16BE(i+5)
+          width=data.readUInt16BE(i+7)
+          break
+        }
+      }
+    }
+    assert.deepEqual([image.width,image.height],[width,height])
+    assert.deepEqual([Number(meta('og:image:width')),Number(meta('og:image:height'))],[width,height])
+  }
 })

@@ -4,7 +4,7 @@ layout(location=0) in vec4 seed;
 layout(location=1) in vec2 glyph;
 layout(location=2) in vec2 logo;
 uniform int layer,src,dst,cols,rows;
-uniform float aspect,dpr,clock,progress,blend,fly,compact,opening,light;
+uniform float aspect,dpr,clock,progress,blend,fly,compact,opening,light,viewHeight;
 uniform vec2 aim;
 uniform vec3 wakes[6];
 uniform vec3 impact;
@@ -19,6 +19,9 @@ mat2 rot(float a){
   float c=cos(a),s=sin(a);
   return mat2(c,s,-s,c);
 }
+// The last sculpture uses the same particles as the type and project monogram.
+vec3 planetTint=white;
+float planetLight=1.,planetSize=1.;
 vec3 sculpture(int kind,float t){
   float a=tau*seed.x,b=tau*seed.y;
   float g=seed.z+seed.w-1.;
@@ -62,8 +65,12 @@ vec3 sculpture(int kind,float t){
       q.xy=rot(.27+.21*sin(t*.36))*q.xy;
     }
     q.xz=rot(.54*sin(.58*t)+aim.x*.65)*q.xz;
-    q*=mix(min(.59,aspect*.37),min(.35,aspect*.53),compact);
-    q.xy+=mix(vec2(aspect*.43,.015),vec2(0.,.32),compact);
+    // Reserve room below the chapter controls, including short landscape screens.
+    float tall=smoothstep(600.,800.,viewHeight);
+    float wideScale=min(.59,aspect*.37)*mix(.82,1.,smoothstep(360.,540.,viewHeight));
+    float phoneScale=min(.223+.058*tall,aspect*.49);
+    q*=mix(wideScale,phoneScale,compact);
+    q.xy+=mix(vec2(aspect*.43,.015),vec2(0.,.204+.059*tall),compact);
     return q;
   }
   if(kind==4){
@@ -84,28 +91,51 @@ vec3 sculpture(int kind,float t){
     q.y+=.037*sin(t*1.3)+compact*.38;
     return q;
   }
-  // Luminous branches rise on both sides, leaving the contact details clear.
-  float family=floor(seed.y*30.);
-  float side=mod(family,2.)*2.-1.;
-  float s=seed.x;
-  float sprout=fract(family*.619);
-  float angle=family*2.39996;
-  float twig=floor(seed.w*6.)-2.5;
-  float branch=smoothstep(.45+.035*abs(twig),1.,s);
-  float fork=smoothstep(.12,.91,s);
-  float flow=sin(7.*s+angle+.35*t);
-  float width=(seed.z-.5)*(.029-.021*s);
-  float wind=sin(t*.39+angle)*.04*s*s;
-  float x=.26+.46*sin(2.65*s)+(.61*sprout-.24)*fork+.04*flow*s+twig*.062*branch;
-  float y=-.59+s*(1.52-.59*sprout)+flow*.043+.18*branch*cos(angle+twig);
-  float z=.24*fork*cos(angle)+.06*branch*sin(twig)+width;
-  x=side*x+width+wind+.031*sin(9.*s-.38*t);
-  if(seed.z>.64){
-    float leaf=branch*branch*(seed.z-.64)*.41;
-    x+=leaf*cos(173.*a+angle+.38*t);
-    y+=leaf*sin(173.*a+angle+.38*t);
+  float radius=mix(min(.366,aspect*.222),min(.208,aspect*.398),compact);
+  vec2 center=mix(vec2(.477*aspect,.158),vec2(0.,.418-.037*(1.-smoothstep(590.,760.,viewHeight))),compact);
+  float pitch=.28+.058*sin(t*.39)+aim.y*.14;
+  float tilt=-.34+.059*cos(t*.28)+aim.x*.12;
+  vec3 sun=normalize(vec3(-.68,.56,-.23));
+  vec3 q;
+  if(seed.z<.59){
+    // Solid latitude bands with a thin, backlit atmosphere.
+    float lon=a+t*.12;
+    float lat=2.*seed.y-1.;
+    float band=lat+.022*sin(lon*4.+lat*7.)+.011*cos(lon*3.-.14*t);
+    float stripe=.36+.26*cos(band*39.)+.18*sin(band*137.)+.13*cos(band*84.);
+    float r=sqrt(1.-lat*lat);
+    q=vec3(r*cos(lon),lat,r*sin(lon));
+    q.yz=rot(pitch)*q.yz;
+    q.xy=rot(tilt)*q.xy;
+    float lit=clamp(dot(q,sun)+.14,0.,1.);
+    float rim=pow(1.-abs(q.z),2.6);
+    planetTint=mix(vec3(.10,.42,.98),white,lit*.87+rim*.33);
+    planetLight=(.12+.85*lit+.84*rim)*(.32+.88*stripe+.28*seed.w);
+    planetLight*=smoothstep(-.12,.03,q.z);
+    q*=1.+.006*g;
+    planetSize=.98;
+  }else{
+    float u=seed.y;
+    float rad=1.18+.82*u;
+    if(u>.72)rad+=.082;
+    if(u<.12)rad-=.06;
+    float phi=a+t*.23/pow(rad,1.5);
+    q=vec3(rad*cos(phi),g*.023,rad*sin(phi));
+    q.yz=rot(pitch)*q.yz;
+    q.xy=rot(tilt)*q.xy;
+    float sparkle=pow(.5+.5*cos(9.*phi+3.*u-t),9.);
+    float dust=.54+.24*cos(127.*u)+.17*sin(39.*u)+.12*sin(214.*u);
+    float shadow=smoothstep(.78,1.24,length(q-sun*min(0.,dot(q,sun))));
+    planetTint=mix(mix(blue,white,.62),vec3(1.,.59,.25),smoothstep(.43,.92,u));
+    planetLight=(dust+.26*sparkle)*(.42+.58*shadow);
+    if(q.z<0.)planetLight*=smoothstep(.96,1.03,length(q.xy));
+    planetSize=.85+.42*sparkle;
+    if(seed.z>.983){q*=1.+.16*seed.w;planetSize*=1.75;}
   }
-  return vec3(x*aspect,y,z);
+  q*=radius;
+  // Compensate for projection so rotation stays centered on the planet.
+  q.xy+=center*(1.-q.z/3.15);
+  return q;
 }
 void main(){
   float t=clock;
@@ -139,7 +169,7 @@ void main(){
     float bend=sin(depth*5.4+t*.25+angle)*.21*aspect;
     float crest=sin(3.2*dx+depth*8.+t*.75)+.5*cos(dx*5.-depth*13.+t*.52);
     float y=-.23-.91*k+(.054+.078*depth)*crest+.05*cos(dx*3.1+depth*6.);
-    y-=.25*gallery+.1*exitScene;
+    y-=.25*gallery+(.1+.06*compact)*exitScene;
     float path=clamp(1.-intro-gallery-exitScene,0.,1.);
     float lane=1.-smoothstep(.015,.05,abs(abs(x)-.69));
     // Bend the sea into a ribbon with lit edges and a receding vanishing point.
@@ -156,6 +186,7 @@ void main(){
     diameter+=.94*path*lane*depth+.55*fly;
     col=mix(blue,white,.27+.57*seed.x);
     col=mix(col,gold,lane*path*.61);
+    alpha*=1.-.62*compact*exitScene;
     col=mix(col,aqua,.32*exitScene);
   }else if(layer==2){
     // Twisting streams of individual sparks above the horizon.
@@ -236,12 +267,14 @@ void main(){
       alpha*=.55;
     }
     if(exitScene>.0){
-      float spark=smoothstep(.88,1.,seed.z)*smoothstep(.48,.9,seed.x);
-      col=mix(col,gold,exitScene*(.22+.78*spark));
-      diameter+=exitScene*spark*2.5;
-      alpha*=mix(1.,(.88+.61*spark)*smoothstep(0.,.28,seed.x),exitScene);
+      col=mix(col,planetTint,exitScene);
+      diameter*=mix(1.,planetSize,exitScene);
+      alpha*=mix(1.,planetLight*mix(1.,.82,compact),exitScene);
     }
     alpha*=1.-compact*(.135+.26*gallery);
+    float tablet=compact*intro*smoothstep(.51,.85,aspect);
+    diameter+=.39*tablet;
+    alpha*=1.+.28*tablet;
   }
   if(layer!=0&&layer!=4){
     // Short-lived cursor forces displace only the particles beneath the pointer.

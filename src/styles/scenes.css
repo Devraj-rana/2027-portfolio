@@ -65,8 +65,7 @@ html[data-motion=full] .lab-portal{--fold:calc(1 - var(--opening));position:stic
 .story-thought:focus-within .story-word{opacity:1}
 .toolbox>div{translate:calc((var(--depth) - 1)*2.5vw) 0}
 .footer-main{transform:translateY(calc(42px*(1 - var(--arrival))));opacity:clamp(0,var(--arrival)*2.45,1)}
-.footer-talk{transform:scale(calc(.88 + var(--arrival)*.12));transform-origin:left bottom}
-.footer-talk svg{rotate:calc(-35deg*(1 - var(--arrival)))}
+.footer-main h2{transform:scale(calc(.9 + var(--arrival)*.1));transform-origin:left bottom}
 .footer-main:focus-within{--arrival:1}
 [data-reveal].pending:focus-within{opacity:1;transform:none}
 @media(max-width:760px){

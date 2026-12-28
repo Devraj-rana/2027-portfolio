@@ -1,0 +1,127 @@
+.portfolio-brand,.view-switch,.view-switch button,.music-control,.music-symbol,.music-level{
+  display:flex;align-items:center
+}
+.portfolio-brand{justify-self:start;gap:clamp(13px,1.55vw,31px);min-width:0;pointer-events:auto}
+.view-switch{
+  --switch-fg:var(--paper);--switch-muted:var(--dim);--switch-glow:var(--accent);
+  --switch-left:62px;--switch-right:88px;
+  border-radius:99px;border:1px solid color-mix(in srgb,var(--switch-fg) 21%,transparent);
+  background:color-mix(in srgb,var(--ink) 57%,transparent);
+  box-shadow:0 2px 11px #00000009,inset 0 1px 1px #ffffff0a;
+  backdrop-filter:blur(14px);padding:3px;position:relative;isolation:isolate
+}
+.space .view-switch{
+  --switch-fg:var(--snow);--switch-muted:var(--muted);--switch-glow:var(--ice);
+  background:color-mix(in srgb,var(--ink) 41%,transparent)
+}
+.view-switch::before{
+  content:'';position:absolute;left:3px;width:var(--switch-left);top:3px;bottom:3px;z-index:-1;
+  border-radius:inherit;background:color-mix(in srgb,var(--switch-glow) 16%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--switch-glow) 30%,transparent);
+  transition:width .46s var(--ease),transform .46s var(--ease),opacity .3s
+}
+.view-switch[data-style=classic]::before{width:var(--switch-right);transform:translateX(var(--switch-left))}
+.view-switch[data-style=other]::before{opacity:0}
+.view-switch button{
+  justify-content:center;gap:6px;width:var(--switch-left);height:32px;
+  font:520 12px/1 Inter,sans-serif;letter-spacing:-.018em;border-radius:inherit;
+  color:var(--switch-muted);transition:color .28s
+}
+.view-switch button+button{width:var(--switch-right)}
+.view-switch button[aria-pressed=true],.view-switch button:hover{color:var(--switch-fg)}
+.view-switch button[aria-pressed=true] svg,.view-switch button:hover svg{color:var(--switch-glow)}
+.view-switch button svg{transition:rotate .7s var(--ease),transform .35s var(--ease)}
+.view-switch button:first-child:hover svg{rotate:160deg}
+.view-switch button+button:hover svg{transform:scale(1.13)}
+html.changing-view::view-transition-old(root){animation:exitPortfolio .24s ease-in both}
+html.changing-view::view-transition-new(root){animation:enterPortfolio .39s var(--ease) both}
+@keyframes exitPortfolio{to{opacity:0;transform:scale(1.035);filter:blur(5px)}}
+@keyframes enterPortfolio{from{opacity:0;transform:scale(.975);filter:blur(6px)}}
+
+.music-control{gap:12px;justify-self:start;color:var(--muted,var(--paper))}
+.music-symbol{
+  width:42px;height:42px;border:1px solid var(--line);border-radius:50%;
+  justify-content:center;transition:background-color .3s,transform .4s var(--ease),border-color .3s
+}
+.music-control:hover .music-symbol{transform:scale(1.07);border-color:currentColor}
+.music-label{font:500 clamp(10px,.86vw,14px)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.14em}
+.music-level{justify-content:center;gap:2px;color:var(--ice,var(--accent));height:20px}
+.music-level i{display:block;width:2px;height:17px;border-radius:4px;background:currentColor;animation:equalize .65s ease-in-out infinite alternate}
+.music-level i:nth-child(1){height:9px;animation-delay:-.21s}
+.music-level i:nth-child(2){height:14px;animation-delay:-.47s}
+.music-level i:nth-child(3){animation-delay:-.06s}
+.music-level i:nth-child(4){height:13px;animation-delay:-.79s}
+.music-level i:nth-child(5){height:8px;animation-delay:-.32s}
+@keyframes equalize{from{transform:scaleY(.24)}to{transform:scaleY(1)}}
+.header .music-label{display:none}
+@media(min-width:1350px){
+  .header .music-label{display:inline;font-size:10px;white-space:nowrap;letter-spacing:.08em}
+  .header .music-control{gap:7px;padding-right:12px;border-radius:22px;border:1px solid var(--line)}
+  .header .music-symbol{width:36px;height:40px;border-color:transparent}
+  .header .music-control:hover{border-color:var(--accent)}
+}
+.mobile-menu-top{gap:14px}
+.mobile-menu .music-control{margin-left:auto;margin-right:12px}
+@media(max-width:360px){
+  .header .header-actions{gap:2px}
+  .header .portfolio-brand{gap:6px}
+  .header .portfolio-brand .monogram{width:31px}
+}
+.space .music-symbol{
+  width:clamp(42px,3.6vw,65px);height:clamp(42px,3.6vw,65px);color:var(--snow);
+  background:linear-gradient(145deg,#b2eaff16,#99d6ff03);backdrop-filter:blur(11px);border-color:var(--rim)
+}
+.space [data-music=on] .music-symbol{border-color:var(--ice);box-shadow:0 0 20px #53bcff2e}
+[data-music=blocked] .music-symbol{position:relative}
+[data-music=blocked] .music-symbol:after{
+  content:'';position:absolute;width:6px;height:6px;right:3px;top:2px;
+  border-radius:50%;background:var(--ice,var(--accent));box-shadow:0 0 10px currentColor
+}
+
+@media(max-width:1070px){
+  .view-switch{--switch-left:52px;--switch-right:75px}
+  .view-switch button{gap:4px;font-size:11px}
+  .view-switch svg{width:13px}
+  .header .nav{gap:15px;padding-inline:7px}
+  .header .header-actions{gap:7px}
+  .header .header-contact{padding-inline:13px;gap:8px}
+  .header:has(.music-control) .header-contact svg{display:none}
+}
+@media(min-width:761px) and (max-width:950px){
+  .header .view-switch{--switch-left:42px;--switch-right:62px}
+  .header .view-switch svg{display:none}
+  .header .nav{gap:10px}
+  .header .music-symbol,.header .theme-toggle{width:34px;height:34px}
+  .header .header-contact{padding-inline:10px;font-size:12px;height:36px}
+}
+@media(max-width:940px){
+  .space .music-label{display:none}
+}
+@media(min-width:761px) and (max-width:890px){
+  .space .view-switch{--switch-left:41px;--switch-right:58px}
+  .space .view-switch button svg{display:none}
+  .space .portfolio-brand{gap:10px}
+}
+@media(max-width:760px){
+  .header .header-actions{gap:6px}
+  .header .music-symbol{width:39px;height:39px}
+  .header .portfolio-brand{gap:10px}
+}
+@media(max-width:540px){
+  .header .header-actions>.magnetic{display:none}
+  .header .header-actions{gap:4px}
+  .header .brand .monogram{width:36px}
+  .space .music-symbol{width:39px;height:39px}
+}
+@media(max-width:399px),(max-height:535px) and (orientation:landscape){
+  .view-switch{--switch-left:40px;--switch-right:58px}
+  .view-switch button svg{display:none}
+  .portfolio-brand{gap:10px}
+  .header .music-symbol,.header .theme-toggle,.header .menu-toggle{width:34px;height:34px}
+}
+@media(max-height:535px) and (orientation:landscape) and (max-width:730px){
+  .space .space-top .space-nav{left:55%}
+}
+@media(max-height:535px) and (orientation:landscape) and (max-width:610px){
+  .space .portfolio-brand .space-brand{display:none}
+}

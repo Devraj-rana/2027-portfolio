@@ -3,11 +3,22 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {profile,projects,experiments,forms,shot,art} from '../src/content.ts'
 import {getRoute,routes,normalizedPath,notFound} from '../src/routes.ts'
-import {searchProjects,moveItem,resolveSaved} from '../src/collection.ts'
+import {searchProjects,findPages,moveItem,resolveSaved} from '../src/collection.ts'
 import {makeDraft} from '../src/mail.ts'
 import {fracture} from '../src/lab/fracture.ts'
 import {LOADING_MS,REVEAL_MS,openingTime,playOpening} from '../src/scene/opening.ts'
 import {encoding} from '../scripts/serve.mjs'
+
+test('Portfolio search covers every public page once and handles accented and partial terms',()=>{
+  const matches=query=>findPages(query).map(row=>row.path)
+  assert.deepEqual(matches('   ').sort(),routes.map(r=>r.path).sort())
+  assert.deepEqual(matches('CAFE order'),['/work/chill-yard'])
+  assert.deepEqual(matches('Café ORDER'),matches('cafe order'))
+  assert.deepEqual(matches(profile.email),['/contact'])
+  assert.deepEqual(matches('glass'),['/lab/glass-shatter','/lab/liquid-glass'])
+  assert.deepEqual(matches('no-matching-destination'),[])
+  assert.equal(matches('')[0],'/')
+})
 
 test('All user projects, experiments and distinct pages have working identifiers',()=>{
   assert.equal(projects.length,7)

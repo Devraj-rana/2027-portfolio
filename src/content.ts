@@ -6,7 +6,8 @@ export const profile = {
   role: 'Full-Stack Developer',
   email: 'contact@devrajrana.dev',
   site: 'https://devrajrana.dev',
-  headline: 'Devraj Rana is a full-stack developer in Greater Noida, India. Explore his React web apps, websites and interactive 3D work built with Three.js.',
+  intro: 'I build QR ordering apps for cafés and Instagram analytics dashboards for creators.',
+  headline: 'Devraj Rana is a full-stack developer in Greater Noida, India. He builds QR ordering apps for cafés and Instagram analytics dashboards for creators.',
   availability: 'Available for work',
   location: 'Greater Noida, India',
   bio: 'I’m Devraj Rana, a full-stack developer from Roorkee, now based in Greater Noida. I build web apps for the routines people share, from splitting a dinner bill to ordering lunch for a hostel.',
@@ -18,6 +19,8 @@ export const profile = {
     ['Telegram','https://telegram.me/Peakyblinder2005'],
   ],
   support: 'https://buymeacoffee.com/devrajrana',
+  skills: ['TypeScript','React','Next.js','Three.js','Node.js','Express','MongoDB','Supabase','GLSL','WebGL'],
+  education: {bachelors:'COER University',masters:'GL Bajaj Institute of Technology and Management'},
 }
 
 export type Project = {

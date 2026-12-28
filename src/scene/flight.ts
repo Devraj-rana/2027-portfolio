@@ -10,6 +10,15 @@ export function itinerary(total:number,compact:boolean){
   return {perPage,pages,last,anchors:[0,1,workStart,last]}
 }
 export type RoutePlan=ReturnType<typeof itinerary>
+export type SceneBookmark={index:number;compact:boolean}
+
+export function restoreScene(total:number,saved:SceneBookmark,compact:boolean){
+  const past=itinerary(total,saved.compact),next=itinerary(total,compact)
+  if(saved.index>=past.last)return next.last
+  if(saved.index<workStart)return saved.index
+  const project=(saved.index-workStart)*past.perPage
+  return workStart+Math.floor(project/next.perPage)
+}
 export function chapter(index:number,last:number){
   return index>=last?3:index>=workStart?2:index>=1?1:0
 }
@@ -77,7 +86,7 @@ export function startFlight(track:HTMLElement,plan:RoutePlan,initial:number,redu
     }
     if(reduced||distance<.002){finish();return}
     const start=performance.now()
-    const duration=settling?240+515*distance:Math.min(1430,650+distance*260)
+    const duration=settling?150+340*distance:Math.min(840,400+distance*160)
     const tick=(now:number)=>{
       const t=clamp((now-start)/duration)
       if(t>=1){finish();return}
@@ -97,15 +106,15 @@ export function startFlight(track:HTMLElement,plan:RoutePlan,initial:number,redu
     position=clamp(scrollExpected/unit,0,last)
     destination=Math.round(position)
     paint(reduced?destination:position)
-    timer=window.setTimeout(()=>go(destination,true),175)
+    timer=window.setTimeout(()=>go(destination,true),125)
   }
   const blocked=()=>!!document.querySelector('dialog:modal,.passage')
   const glide=(now:number)=>{
-    const step=1-Math.exp(-clamp(now-previous,1,80)/93)
+    const step=1-Math.exp(-clamp(now-previous,1,80)/75)
     previous=now
     write(position+(wheelGoal-position)*step)
     paint(position)
-    if(now-lastEvent>=155){
+    if(now-lastEvent>=125){
       go(settleAt(wheelStart,wheelGoal,last),true)
       return
     }
@@ -136,6 +145,13 @@ export function startFlight(track:HTMLElement,plan:RoutePlan,initial:number,redu
   }
   const key=(e:KeyboardEvent)=>{
     if(blocked()||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return
+    if(e.key==='Escape'&&raf){
+      cancel()
+      write(destination)
+      update(sample(destination,destination,1,last))
+      e.preventDefault()
+      return
+    }
     const target=e.target as Element
     if(target.closest('textarea,input,select,[contenteditable]'))return
     if(e.key===' '&&target.closest('button,a'))return

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {chapter,itinerary,sample,settleAt,startFlight,wheelTravel} from '../src/scene/flight.ts'
+import {chapter,itinerary,restoreScene,sample,settleAt,startFlight,wheelTravel} from '../src/scene/flight.ts'
 
 test('Every project is reachable on both the paired and single-card routes',()=>{
   for(const compact of [false,true]){
@@ -39,6 +39,19 @@ test('Wheel travel respects trackpad increments, bounds and changes of direction
     assert.equal(settleAt(0,-d,8),0)
     assert.ok(wheelTravel(5000,pitch)<.6)
   }
+})
+
+test('Returning to 3D after a resize retains the project group or the contact scene',()=>{
+  for(let i=0;i<7;i++){
+    const single={index:4+i,compact:true}
+    assert.equal(restoreScene(7,single,false),4+Math.floor(i/2))
+    assert.equal(restoreScene(7,single,true),single.index)
+    const pair={index:4+Math.floor(i/2),compact:false}
+    assert.equal(restoreScene(7,pair,true),4+2*Math.floor(i/2))
+  }
+  assert.equal(restoreScene(7,{index:8,compact:false},true),11)
+  assert.equal(restoreScene(7,{index:11,compact:true},false),8)
+  assert.equal(restoreScene(7,{index:2,compact:false},true),2)
 })
 
 function rig(t,reduced=false){
@@ -119,6 +132,28 @@ test('Wheel and drag drive fractional frames. Teardown stops input and queued dr
   assert.equal(wheel(120),false)
   tick()
   assert.equal(frames.length,saved)
+})
+
+test('Scene shortcuts finish in under a second and Escape lands on the requested scene',t=>{
+  const {driver,frames,fire,win,tick,block}=rig(t)
+  driver.go(1)
+  tick(36)
+  assert.equal(frames.at(-1).place,1)
+  driver.go(8)
+  tick(53)
+  assert.equal(frames.at(-1).place,8)
+  fire('keydown',{key:'Home'},win)
+  tick(6)
+  assert.ok(frames.at(-1).place>0)
+  block(true)
+  assert.equal(fire('keydown',{key:'Escape'},win),false)
+  block(false)
+  assert.equal(fire('keydown',{key:'Escape'},win),true)
+  assert.deepEqual(frames.at(-1),sample(0,0,1,8))
+  const count=frames.length
+  tick()
+  assert.equal(frames.length,count)
+  assert.equal(fire('keydown',{key:'Escape'},win),false)
 })
 
 test('Reduced motion moves instantly with no intermediate frames',t=>{

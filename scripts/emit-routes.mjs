@@ -42,18 +42,26 @@ for(const route of [...routes,notFound]){
   await mkdir(path.dirname(target),{recursive:true})
   await writeFile(target,html)
 }
-const urls=routes.map(r=>'  <url><loc>'+escape(site+r.path)+'</loc></url>').join('\n')
-await writeFile(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls+'\n</urlset>\n')
+const urls=routes.map(r=>{
+  const project=projects.find(p=>r.path==='/work/'+p.slug)
+  const images=project?['/work/'+project.slug+'.webp','/work/'+project.slug+'-phone.webp']:[]
+  const media=images.map(src=>'<image:image><image:loc>'+escape(site+src)+'</image:loc></image:image>').join('')
+  return '  <url><loc>'+escape(site+r.path)+'</loc>'+media+'</url>'
+}).join('\n')
+await writeFile(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls+'\n</urlset>\n')
 await writeFile(path.join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+site+'/sitemap.xml\n')
 
 // A plain-text directory for readers and tools that prefer Markdown.
 const links=items=>items.map(([title,path,detail])=>'- ['+title+']('+site+path+')'+(detail?' — '+detail:'')).join('\n')
 const guide=[
   '# '+profile.name,'> '+profile.headline,
+  '## About '+profile.name,
+  profile.name+' is from Roorkee and works in '+profile.location+'. His tools include '+profile.skills.join(', ')+'.',
+  'For website, web app and interactive 3D enquiries, email ['+profile.email+'](mailto:'+profile.email+').',
   '## Portfolio',
   links([['Home','/'],['About '+profile.name,'/about'],['All projects','/work'],['Motion Lab','/lab'],['Contact','/contact',profile.email]]),
   '## Projects',
-  links(projects.map(p=>[p.name,'/work/'+p.slug,p.description])),
+  links(projects.map(p=>[p.name,'/work/'+p.slug,p.description+' '+p.approach+' [Live project]('+p.url+')'])),
   '## Motion Lab',
   links(experiments.map(e=>[e.name,'/lab/'+e.slug,e.hint])),
   '## Profiles',profile.socials.map(([name,url])=>'- ['+name+']('+url+')').join('\n'),

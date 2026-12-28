@@ -26,7 +26,7 @@
 }
 /* A local wipe also reaches experiments displayed in the browser's top layer. */
 .viewer .lab-stage{overflow:hidden}
-.viewer .lab-art{animation:study-wipe 1.04s cubic-bezier(.66,0,.14,1) both}
+.viewer .lab-art{animation:study-wipe .58s cubic-bezier(.66,0,.14,1) both}
 .lab-art:after{
   content:'';pointer-events:none;position:absolute;inset:-1px;z-index:6;background:#ff6032;
   animation:study-edge .94s cubic-bezier(.62,.05,.14,1) both
